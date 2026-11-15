@@ -10,13 +10,16 @@ import {
   type Algo,
   type Category,
 } from './data/algorithms'
+import Demo from './demo/Demo'
 import PrintDoc from './PrintDoc'
 
 type Filter = '全部' | Category
-type View = 'guide' | 'print'
+type View = 'guide' | 'print' | 'demo'
 
 function getViewFromHash(): View {
-  return window.location.hash === '#print' ? 'print' : 'guide'
+  if (window.location.hash === '#print') return 'print'
+  if (window.location.hash === '#demo') return 'demo'
+  return 'guide'
 }
 
 function AlgoCard({
@@ -163,7 +166,13 @@ function AlgoCard({
   )
 }
 
-function GuideView({ onOpenPrint }: { onOpenPrint: () => void }) {
+function GuideView({
+  onOpenPrint,
+  onOpenDemo,
+}: {
+  onOpenPrint: () => void
+  onOpenDemo: () => void
+}) {
   const reduceMotion = useReducedMotion()
   const [filter, setFilter] = useState<Filter>('全部')
   const [query, setQuery] = useState('')
@@ -201,13 +210,22 @@ function GuideView({ onOpenPrint }: { onOpenPrint: () => void }) {
           <p className="mt-5 max-w-lg text-base leading-relaxed text-muted md:text-lg">
             含 MAPF 总览、时空 A*、CBS/ECBS、SIPP、LaCAM*、分配与 GA。可打开打印讲义直接存 PDF。
           </p>
-          <button
-            type="button"
-            onClick={onOpenPrint}
-            className="mt-6 bg-teal px-4 py-2.5 font-mono text-sm tracking-wide text-paper transition-colors hover:bg-teal-soft"
-          >
-            打开可打印讲义 →
-          </button>
+          <div className="mt-6 flex flex-wrap gap-3">
+            <button
+              type="button"
+              onClick={onOpenDemo}
+              className="bg-coral px-4 py-2.5 font-mono text-sm tracking-wide text-paper transition-opacity hover:opacity-90"
+            >
+              看几台车跑起来 →
+            </button>
+            <button
+              type="button"
+              onClick={onOpenPrint}
+              className="bg-teal px-4 py-2.5 font-mono text-sm tracking-wide text-paper transition-colors hover:bg-teal-soft"
+            >
+              打开可打印讲义
+            </button>
+          </div>
         </motion.div>
       </header>
 
@@ -350,9 +368,18 @@ export default function App() {
     setView('guide')
   }
 
+  const openDemo = () => {
+    window.location.hash = 'demo'
+    setView('demo')
+  }
+
   if (view === 'print') {
     return <PrintDoc onBack={openGuide} />
   }
 
-  return <GuideView onOpenPrint={openPrint} />
+  if (view === 'demo') {
+    return <Demo onBack={openGuide} />
+  }
+
+  return <GuideView onOpenPrint={openPrint} onOpenDemo={openDemo} />
 }
