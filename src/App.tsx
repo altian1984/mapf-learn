@@ -1,15 +1,23 @@
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import {
   algorithms,
   categories,
   compareRows,
+  mapfOverview,
+  pathLockDag,
   talkTrack,
   type Algo,
   type Category,
 } from './data/algorithms'
+import PrintDoc from './PrintDoc'
 
 type Filter = '全部' | Category
+type View = 'guide' | 'print'
+
+function getViewFromHash(): View {
+  return window.location.hash === '#print' ? 'print' : 'guide'
+}
 
 function AlgoCard({
   algo,
@@ -71,6 +79,12 @@ function AlgoCard({
           >
             <div className="grid gap-6 pb-8 pl-0 md:grid-cols-[1.2fr_1fr] md:pl-[7.5rem]">
               <div className="space-y-5">
+                <section>
+                  <h4 className="font-mono text-xs uppercase tracking-[0.14em] text-muted">
+                    基本原理
+                  </h4>
+                  <p className="mt-2 leading-relaxed text-ink/90">{algo.principle}</p>
+                </section>
                 <section>
                   <h4 className="font-mono text-xs uppercase tracking-[0.14em] text-muted">
                     核心思想
@@ -149,18 +163,19 @@ function AlgoCard({
   )
 }
 
-export default function App() {
+function GuideView({ onOpenPrint }: { onOpenPrint: () => void }) {
   const reduceMotion = useReducedMotion()
   const [filter, setFilter] = useState<Filter>('全部')
   const [query, setQuery] = useState('')
-  const [openId, setOpenId] = useState<string | null>('cbs')
+  const [openId, setOpenId] = useState<string | null>('space-time-astar')
 
   const visible = useMemo(() => {
     const q = query.trim().toLowerCase()
     return algorithms.filter((a) => {
       if (filter !== '全部' && a.category !== filter) return false
       if (!q) return true
-      const hay = `${a.name} ${a.alias ?? ''} ${a.oneLiner} ${a.category}`.toLowerCase()
+      const hay =
+        `${a.name} ${a.alias ?? ''} ${a.oneLiner} ${a.principle} ${a.category}`.toLowerCase()
       return hay.includes(q)
     })
   }, [filter, query])
@@ -184,59 +199,45 @@ export default function App() {
             面试速查
           </h1>
           <p className="mt-5 max-w-lg text-base leading-relaxed text-muted md:text-lg">
-            覆盖 A*、CBS、ECBS、Dijkstra、GA、拍卖、匈牙利、LaCAM*、SIPP。
-            按「一句话 → 思想 → 面试答法」整理，方便临场回忆。
+            含 MAPF 总览、时空 A*、CBS/ECBS、SIPP、LaCAM*、分配与 GA。可打开打印讲义直接存 PDF。
           </p>
-        </motion.div>
-
-        <motion.div
-          className="pointer-events-none absolute -right-6 top-2 hidden h-44 w-44 md:block"
-          initial={reduceMotion ? false : { opacity: 0, scale: 0.92 }}
-          animate={{ opacity: 1, scale: 1 }}
-          transition={{ duration: 0.7, delay: 0.1 }}
-          aria-hidden
-        >
-          <svg viewBox="0 0 180 180" className="h-full w-full text-teal/25">
-            <path
-              d="M20 140 L60 40 L100 140 M40 100 H80"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-            />
-            <circle cx="140" cy="50" r="18" fill="none" stroke="currentColor" strokeWidth="2" />
-            <path
-              d="M130 90 L150 130 L170 90"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-            />
-            <motion.circle
-              cx="60"
-              cy="40"
-              r="4"
-              fill="#d97757"
-              animate={reduceMotion ? undefined : { cy: [40, 48, 40] }}
-              transition={{ duration: 3.2, repeat: Infinity, ease: 'easeInOut' }}
-            />
-          </svg>
+          <button
+            type="button"
+            onClick={onOpenPrint}
+            className="mt-6 bg-teal px-4 py-2.5 font-mono text-sm tracking-wide text-paper transition-colors hover:bg-teal-soft"
+          >
+            打开可打印讲义 →
+          </button>
         </motion.div>
       </header>
+
+      <section className="mb-8 border border-line bg-panel/50 px-4 py-5 md:px-6">
+        <h2 className="font-display text-xl text-teal">{mapfOverview.title}</h2>
+        <p className="mt-3 text-sm leading-relaxed md:text-[0.95rem]">{mapfOverview.definition}</p>
+        <p className="mt-3 text-sm leading-relaxed text-muted">{mapfOverview.pipeline}</p>
+      </section>
+
+      <section className="mb-8 border border-line bg-panel/50 px-4 py-5 md:px-6">
+        <h2 className="font-display text-xl text-teal">{pathLockDag.title}</h2>
+        <p className="mt-3 text-sm leading-relaxed md:text-[0.95rem]">{pathLockDag.oneLiner}</p>
+        <ul className="mt-3 space-y-2">
+          {pathLockDag.whatEachCarCanDo.map((line) => (
+            <li key={line} className="text-sm leading-relaxed text-ink/90">
+              · {line}
+            </li>
+          ))}
+        </ul>
+        <p className="mt-3 text-sm leading-relaxed text-muted">{pathLockDag.interview[0]}</p>
+      </section>
 
       <section className="mb-10 border border-line bg-panel/50 px-4 py-5 md:px-6">
         <h2 className="font-display text-xl text-teal">30 秒总框架</h2>
         <ul className="mt-4 space-y-3">
           {talkTrack.map((line, i) => (
-            <motion.li
-              key={line}
-              initial={reduceMotion ? false : { opacity: 0, x: -8 }}
-              whileInView={{ opacity: 1, x: 0 }}
-              viewport={{ once: true, amount: 0.6 }}
-              transition={{ delay: i * 0.05, duration: 0.35 }}
-              className="flex gap-3 text-sm leading-relaxed md:text-[0.95rem]"
-            >
+            <li key={line} className="flex gap-3 text-sm leading-relaxed md:text-[0.95rem]">
               <span className="font-mono text-coral">{String(i + 1).padStart(2, '0')}</span>
               <span>{line}</span>
-            </motion.li>
+            </li>
           ))}
         </ul>
       </section>
@@ -267,7 +268,7 @@ export default function App() {
             <input
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder="搜索：cbs / 拍卖 / sipp…"
+              placeholder="搜索：时空 / cbs / 拍卖…"
               className="w-full border border-line bg-paper px-3 py-2 font-mono text-sm outline-none placeholder:text-muted/70 focus:border-teal-soft"
             />
           </label>
@@ -299,9 +300,7 @@ export default function App() {
           <table className="w-full min-w-[32rem] text-left text-sm">
             <thead className="bg-teal text-paper">
               <tr>
-                <th className="px-4 py-3 font-mono text-xs font-medium tracking-wider">
-                  场景
-                </th>
+                <th className="px-4 py-3 font-mono text-xs font-medium tracking-wider">场景</th>
                 <th className="px-4 py-3 font-mono text-xs font-medium tracking-wider">
                   优先选择
                 </th>
@@ -309,10 +308,7 @@ export default function App() {
             </thead>
             <tbody>
               {compareRows.map((row, i) => (
-                <tr
-                  key={row.scene}
-                  className={i % 2 === 0 ? 'bg-paper/80' : 'bg-panel/50'}
-                >
+                <tr key={row.scene} className={i % 2 === 0 ? 'bg-paper/80' : 'bg-panel/50'}>
                   <td className="border-t border-line px-4 py-3 align-top">{row.scene}</td>
                   <td className="border-t border-line px-4 py-3 align-top text-teal-soft">
                     {row.pick}
@@ -326,10 +322,37 @@ export default function App() {
 
       <footer className="mt-16 border-t border-line pt-6 text-xs text-muted">
         <p>
-          EBS 在口语里通常指 ECBS（Enhanced CBS）。若面试官特指某篇论文，再确认是不是
-          EECBS 或其他变体。
+          EBS 在口语里通常指 ECBS（Enhanced CBS）。需要纸质/PDF 时，点上方「打开可打印讲义」。
         </p>
       </footer>
     </div>
   )
+}
+
+export default function App() {
+  const [view, setView] = useState<View>(() =>
+    typeof window === 'undefined' ? 'guide' : getViewFromHash(),
+  )
+
+  useEffect(() => {
+    const onHash = () => setView(getViewFromHash())
+    window.addEventListener('hashchange', onHash)
+    return () => window.removeEventListener('hashchange', onHash)
+  }, [])
+
+  const openPrint = () => {
+    window.location.hash = 'print'
+    setView('print')
+  }
+
+  const openGuide = () => {
+    window.location.hash = ''
+    setView('guide')
+  }
+
+  if (view === 'print') {
+    return <PrintDoc onBack={openGuide} />
+  }
+
+  return <GuideView onOpenPrint={openPrint} />
 }

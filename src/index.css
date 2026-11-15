@@ -56,3 +56,50 @@ body::before {
 ::selection {
   background: rgba(31, 106, 107, 0.25);
 }
+
+@media print {
+  @page {
+    size: A4;
+    margin: 14mm 12mm;
+  }
+
+  html {
+    scroll-behavior: auto;
+  }
+
+  body {
+    background: white !important;
+    background-attachment: initial !important;
+    color: #1c1a16 !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  body::before {
+    display: none !important;
+  }
+
+  .no-print {
+    display: none !important;
+  }
+
+  .print-root {
+    background: white !important;
+  }
+
+  .print-sheet {
+    max-width: none !important;
+    padding: 0 !important;
+  }
+
+  .print-block,
+  .print-algo {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  a {
+    text-decoration: none;
+    color: inherit;
+  }
+}
