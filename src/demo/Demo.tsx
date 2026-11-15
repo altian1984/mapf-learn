@@ -10,28 +10,38 @@ import {
 
 type Props = { onBack: () => void }
 
-function at(path: Cell[], time: number): { x: number; y: number; waiting: boolean } {
-  const t0 = Math.min(Math.floor(time), path.length - 1)
-  const t1 = Math.min(t0 + 1, path.length - 1)
-  const frac = time - Math.floor(time)
-  const a = path[t0]
-  const b = path[t1]
+function sample(path: Cell[] | undefined, time: number) {
+  const fallback = { x: 0, y: 0 }
+  if (!path || path.length === 0) {
+    return { a: fallback, b: fallback, t0: 0, frac: 0, last: 0 }
+  }
+  const safeTime = Number.isFinite(time) ? Math.max(0, time) : 0
+  const last = path.length - 1
+  const t0 = Math.min(Math.floor(safeTime), last)
+  const t1 = Math.min(t0 + 1, last)
   return {
-    x: a.x + (b.x - a.x) * frac,
-    y: a.y + (b.y - a.y) * frac,
-    waiting: a.x === b.x && a.y === b.y && t0 < path.length - 1,
+    a: path[t0] ?? path[0] ?? fallback,
+    b: path[t1] ?? path[t0] ?? path[0] ?? fallback,
+    t0,
+    frac: safeTime - Math.floor(safeTime),
+    last,
   }
 }
 
-function pose(path: Cell[], time: number) {
-  const t0 = Math.min(Math.floor(time), path.length - 1)
-  const t1 = Math.min(t0 + 1, path.length - 1)
-  const a = path[t0]
-  const b = path[t1]
+function at(path: Cell[] | undefined, time: number): { x: number; y: number; waiting: boolean } {
+  const { a, b, t0, frac, last } = sample(path, time)
+  return {
+    x: a.x + (b.x - a.x) * frac,
+    y: a.y + (b.y - a.y) * frac,
+    waiting: a.x === b.x && a.y === b.y && t0 < last,
+  }
+}
+
+function pose(path: Cell[] | undefined, time: number) {
+  const { a, b } = sample(path, time)
   const dx = b.x - a.x
   const dy = b.y - a.y
-  const angle = dx === 0 && dy === 0 ? 0 : (Math.atan2(dy, dx) * 180) / Math.PI
-  return angle
+  return dx === 0 && dy === 0 ? 0 : (Math.atan2(dy, dx) * 180) / Math.PI
 }
 
 export default function Demo({ onBack }: Props) {
@@ -43,10 +53,13 @@ export default function Demo({ onBack }: Props) {
   const [playing, setPlaying] = useState(true)
   const [speed, setSpeed] = useState(1)
   const [showLock, setShowLock] = useState(true)
-  useEffect(() => {
+  const [seenScenario, setSeenScenario] = useState(scenario.id)
+  if (seenScenario !== scenario.id) {
+    setSeenScenario(scenario.id)
     setTime(0)
     setPlaying(true)
-  }, [scenario])
+  }
+  const clock = Number.isFinite(time) ? Math.min(Math.max(time, 0), plan.makespan) : 0
 
   useEffect(() => {
     if (!playing || !plan.ok) return
@@ -137,7 +150,7 @@ export default function Demo({ onBack }: Props) {
             </button>
           </div>
 
-          <MapView scenario={scenario} plan={plan} time={time} showLock={showLock} />
+          <MapView scenario={scenario} plan={plan} time={clock} showLock={showLock} />
 
           <div className="mt-4 flex flex-wrap items-center gap-3">
             <button
@@ -181,7 +194,7 @@ export default function Demo({ onBack }: Props) {
 
           <label className="mt-3 block">
             <span className="font-mono text-[11px] text-muted">
-              时刻 {time.toFixed(1)} / {plan.makespan}
+              时刻 {clock.toFixed(1)} / {plan.makespan}
             </span>
             <input
               className="mt-1 w-full accent-teal"
@@ -189,7 +202,7 @@ export default function Demo({ onBack }: Props) {
               min={0}
               max={Math.max(plan.makespan, 1)}
               step={0.05}
-              value={Math.min(time, plan.makespan)}
+              value={clock}
               onChange={(e) => {
                 setPlaying(false)
                 setTime(Number(e.target.value))
@@ -216,8 +229,9 @@ export default function Demo({ onBack }: Props) {
           <ul className="space-y-2">
             {scenario.agents.map((agent, i) => {
               const step = plan.log.find((item) => item.name === agent.name)
-              const pos = plan.ok ? at(plan.paths[i], time) : null
-              const arrived = Boolean(step && time >= step.length)
+              const route = plan.paths[i]
+              const pos = plan.ok && route?.length ? at(route, clock) : null
+              const arrived = Boolean(step && clock >= step.length)
               return (
                 <li key={agent.name} className="border border-line bg-paper px-3 py-2">
                   <div className="flex items-center justify-between gap-2">
@@ -296,7 +310,10 @@ function MapView({
             plan.paths.map((path, i) => (
               <polyline
                 key={scenario.agents[i].name}
-                points={path.map((c) => `${c.x + 0.5},${c.y + 0.5}`).join(' ')}
+                points={path
+                  .filter((c) => c && Number.isFinite(c.x) && Number.isFinite(c.y))
+                  .map((c) => `${c.x + 0.5},${c.y + 0.5}`)
+                  .join(' ')}
                 fill="none"
                 stroke={scenario.agents[i].color}
                 strokeWidth={0.12}
@@ -319,8 +336,8 @@ function MapView({
           {showLock &&
             plan.ok &&
             plan.paths.map((path, i) => {
-              const start = Math.min(Math.ceil(time), path.length - 1)
-              const cells = path.slice(start, start + 3)
+              const start = Math.max(0, Math.min(Math.ceil(Number.isFinite(time) ? time : 0), path.length - 1))
+              const cells = path.slice(start, start + 3).filter((c) => c && Number.isFinite(c.x))
               return cells.map((c, k) => (
                 <rect
                   key={`${i}-${k}-${c.x}-${c.y}`}
@@ -337,8 +354,10 @@ function MapView({
 
         {plan.ok &&
           scenario.agents.map((agent, i) => {
-            const pos = at(plan.paths[i], time)
-            const angle = pose(plan.paths[i], time)
+            const route = plan.paths[i]
+            if (!route?.length) return null
+            const pos = at(route, time)
+            const angle = pose(route, time)
             return (
               <div
                 key={agent.name}

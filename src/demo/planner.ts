@@ -194,13 +194,21 @@ function countWaits(path: Cell[]) {
   return waits
 }
 
-function pad(paths: Cell[][], makespan: number) {
+function pad(paths: Array<Cell[] | undefined>, makespan: number) {
   return paths.map((path) => {
-    const next = path.slice()
+    if (!path || path.length === 0 || path.some((cell) => !cell)) return []
+    const next = path.map((cell) => ({ x: cell.x, y: cell.y }))
     const last = next[next.length - 1]
-    while (next.length <= makespan) next.push({ ...last })
+    while (next.length <= makespan) next.push({ x: last.x, y: last.y })
     return next
   })
+}
+
+function pathsAreUsable(paths: Cell[][], agentCount: number) {
+  return (
+    paths.length === agentCount &&
+    paths.every((path) => path.length > 0 && path.every((cell) => Number.isFinite(cell?.x) && Number.isFinite(cell?.y)))
+  )
 }
 
 export function hasConflict(paths: Cell[][]) {
@@ -342,7 +350,7 @@ export function planScenario(scenario: Scenario): PlanResult {
     break
   }
 
-  if (!best || hasConflict(best.paths)) {
+  if (!best || !pathsAreUsable(best.paths, scenario.agents.length) || hasConflict(best.paths)) {
     return {
       paths: scenario.agents.map((a) => [a.start]),
       makespan: 0,
