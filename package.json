@@ -7,7 +7,9 @@
     "dev": "vite",
     "build": "tsc -b && vite build",
     "lint": "oxlint",
-    "preview": "vite preview"
+    "lint:frames": "rolldown scripts/lint-frames.ts --format cjs --file tmp/lint-frames.cjs && node tmp/lint-frames.cjs",
+    "preview": "vite preview",
+    "film": "rolldown scripts/film-frames.ts --format cjs --file tmp/film-frames.cjs --external @napi-rs/canvas && node tmp/film-frames.cjs"
   },
   "dependencies": {
     "framer-motion": "^14.14.0",
@@ -15,6 +17,7 @@
     "react-dom": "^19.3.1"
   },
   "devDependencies": {
+    "@napi-rs/canvas": "^1.2.1",
     "@tailwindcss/vite": "^4.3.5",
     "@types/node": "^24.19.2",
     "@types/react": "^19.3.0",

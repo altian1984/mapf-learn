@@ -1,0 +1,1259 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>四向穿梭车立库 · 面试作战手册</title>
+<style>
+  :root{
+    --ink:#16181d;
+    --ink2:#40464f;
+    --mut:#6b7280;
+    --line:#e2e2dc;
+    --line2:#eeeee9;
+    --bg:#f7f7f4;
+    --card:#ffffff;
+    --teal:#1f6a6b;
+    --teal-soft:#eaf2f1;
+    --pain:#a63d1c;
+    --pain-soft:#fbeee8;
+    --fix:#16695f;
+    --fix-soft:#e9f3f0;
+    --warn:#8a6416;
+    --warn-soft:#fbf3e2;
+    --mono:"IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    background:var(--bg);
+    color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Segoe UI",sans-serif;
+    font-size:15.5px;
+    line-height:1.78;
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:1060px;margin:0 auto;padding:0 26px 120px}
+
+  /* ---------- 头部 ---------- */
+  header.hero{padding:60px 0 30px;border-bottom:1px solid var(--line)}
+  .kicker{
+    display:inline-block;font:600 11.5px/1 var(--mono);letter-spacing:.16em;
+    color:var(--teal);background:var(--teal-soft);padding:7px 11px;border-radius:3px;
+  }
+  h1{
+    font-size:37px;line-height:1.28;margin:20px 0 14px;
+    letter-spacing:-.5px;font-weight:700;
+  }
+  h1 em{font-style:normal;color:var(--teal)}
+  .deck{font-size:16.5px;color:var(--ink2);max-width:760px;margin:0 0 22px}
+  .heroMeta{display:flex;flex-wrap:wrap;gap:8px}
+  .pill{
+    font:500 12px/1 var(--mono);color:var(--ink2);
+    border:1px solid var(--line);background:#fff;border-radius:100px;padding:8px 13px;
+  }
+  .toolbar{padding:14px 0 0;display:flex;gap:10px;align-items:center}
+  .btn{
+    font-family:inherit;font-size:13px;font-weight:600;line-height:1;color:#fff;background:var(--teal);border:0;
+    padding:10px 16px;border-radius:4px;cursor:pointer;
+  }
+  .btn:hover{background:#195a5b}
+  .toolbar span{font-size:12.5px;color:var(--mut)}
+
+  /* ---------- 通用排版 ---------- */
+  section{padding:52px 0 8px;border-bottom:1px solid var(--line2)}
+  section:last-of-type{border-bottom:0}
+  .secHead{display:flex;align-items:baseline;gap:14px;margin-bottom:8px}
+  .secNo{font:600 12px/1 var(--mono);color:var(--teal);letter-spacing:.1em;padding-top:5px}
+  h2{font-size:24px;line-height:1.4;margin:0;letter-spacing:-.2px}
+  .secLead{color:var(--ink2);margin:10px 0 26px;max-width:800px}
+  h3{font-size:17px;margin:32px 0 12px;letter-spacing:-.1px}
+  p{margin:0 0 14px}
+  strong{font-weight:600}
+  .hl{background:linear-gradient(transparent 62%, #f5e6c8 62%);padding:0 1px}
+  code{font:500 13px/1 var(--mono);background:#f0f0eb;padding:2px 5px;border-radius:3px;color:#2c333a}
+
+  .note{
+    border-left:3px solid var(--teal);background:#fff;padding:14px 18px;
+    border-radius:0 4px 4px 0;font-size:14.5px;color:var(--ink2);margin:22px 0;
+    border-top:1px solid var(--line2);border-right:1px solid var(--line2);border-bottom:1px solid var(--line2);
+  }
+  .note b{color:var(--ink)}
+
+  /* ---------- 表 ---------- */
+  table{width:100%;border-collapse:collapse;font-size:14px;margin:8px 0 18px;background:#fff}
+  th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line2);vertical-align:top}
+  th{font:600 11.5px/1.4 var(--mono);letter-spacing:.06em;color:var(--mut);background:#fafaf7;border-bottom:1px solid var(--line)}
+  td.num{font-family:var(--mono);font-size:13px;white-space:nowrap}
+  tr:last-child td{border-bottom:0}
+  table.box{border:1px solid var(--line);border-radius:5px;overflow:hidden}
+  .up{color:var(--pain);font-weight:600}
+  .down{color:var(--fix);font-weight:600}
+
+  /* ---------- 层图 ---------- */
+  .layerMap{display:grid;gap:8px;margin:18px 0 26px}
+  .layerRow{display:grid;grid-template-columns:150px 1fr;gap:10px;align-items:stretch}
+  .layerName{
+    background:#fff;border:1px solid var(--line);border-radius:4px;padding:10px 12px;
+    font-size:13.5px;font-weight:600;display:flex;flex-direction:column;justify-content:center;
+  }
+  .layerName small{display:block;font:500 10.5px/1.5 var(--mono);color:var(--mut);letter-spacing:.04em;margin-top:3px}
+  .chips{display:flex;flex-wrap:wrap;gap:6px;align-content:flex-start}
+  .chip{
+    font-size:12.5px;line-height:1.4;background:#fff;border:1px solid var(--line);
+    border-radius:100px;padding:6px 11px;color:var(--ink2);white-space:nowrap;
+  }
+  .chip b{font-family:var(--mono);font-size:11px;color:var(--teal);margin-right:5px}
+  .chip.sev2{background:var(--pain-soft);border-color:#f0d6c9;color:#7d3216}
+  .chip.sev2 b{color:var(--pain)}
+
+  /* ---------- 痛点卡 ---------- */
+  .card{
+    background:var(--card);border:1px solid var(--line);border-radius:6px;
+    margin:0 0 16px;overflow:hidden;
+  }
+  .cardTop{
+    display:flex;gap:14px;align-items:flex-start;
+    padding:18px 20px 14px;border-bottom:1px solid var(--line2);
+  }
+  .cardNo{
+    font:600 12px/1 var(--mono);color:#fff;background:var(--pain);
+    min-width:30px;height:30px;border-radius:4px;display:flex;align-items:center;justify-content:center;
+    margin-top:2px;flex:none;
+  }
+  .cardTitle{flex:1;min-width:0}
+  .cardTitle h4{margin:0 0 5px;font-size:17px;line-height:1.45;letter-spacing:-.1px}
+  .cardWhere{font:500 11.5px/1 var(--mono);color:var(--mut);letter-spacing:.04em}
+  .tags{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}
+  .tag{
+    font-size:11px;line-height:1;color:var(--teal);background:var(--teal-soft);
+    border-radius:3px;padding:5px 7px;font-weight:600;
+  }
+  .cardBody{padding:6px 20px 18px}
+  .row{display:grid;grid-template-columns:76px 1fr;gap:14px;padding:11px 0;border-bottom:1px dashed var(--line2)}
+  .row:last-child{border-bottom:0}
+  .row dt{font:600 11.5px/1.7 var(--mono);letter-spacing:.05em;color:var(--mut);padding-top:2px}
+  .row dd{margin:0}
+  .row.quote dd{color:#5d3319;font-style:normal;background:var(--pain-soft);border-radius:4px;padding:8px 12px;font-size:14.5px}
+  .row.fix dd{background:var(--fix-soft);border-radius:4px;padding:8px 12px}
+  .row.result dd{background:#fff;border:1px solid var(--line2);border-radius:4px;padding:8px 12px}
+  .row.result dd b{color:var(--fix)}
+  .row.q dd{color:var(--ink2);font-size:14.5px}
+  .row.q dd em{font-style:normal;color:var(--pain);font-weight:600}
+  ol.clean,ul.clean{margin:4px 0 0;padding-left:20px}
+  ol.clean li,ul.clean li{margin:5px 0}
+  .kbd{font:600 11px/1 var(--mono);color:#fff;background:#40464f;border-radius:3px;padding:3px 5px;margin-right:6px}
+
+  /* ---------- STAR ---------- */
+  .story{background:#fff;border:1px solid var(--line);border-radius:6px;padding:20px 22px;margin:0 0 16px}
+  .story h4{margin:0 0 4px;font-size:16.5px}
+  .story .meta{font:500 11.5px/1 var(--mono);color:var(--mut);margin-bottom:14px;letter-spacing:.04em}
+  .beat{display:grid;grid-template-columns:64px 1fr;gap:12px;padding:9px 0;border-top:1px dashed var(--line2)}
+  .beat:first-of-type{border-top:0}
+  .beat span{font:600 11.5px/1.7 var(--mono);color:var(--teal);letter-spacing:.06em}
+  .beat p{margin:0;font-size:14.5px}
+
+  /* ---------- QA ---------- */
+  .qa{border-bottom:1px solid var(--line2);padding:16px 0}
+  .qa:last-child{border-bottom:0}
+  .qa .q{font-weight:600;margin:0 0 8px;font-size:15.5px}
+  .qa .q::before{content:"Q";font:600 11px/1 var(--mono);color:#fff;background:var(--ink);padding:3px 5px;border-radius:3px;margin-right:8px;vertical-align:2px}
+  .qa .a{color:var(--ink2);font-size:14.5px;margin:0 0 6px}
+  .qa .a b{color:var(--ink)}
+  .qa .a .lab{font:600 11px/1 var(--mono);color:var(--teal);background:var(--teal-soft);padding:3px 5px;border-radius:3px;margin-right:6px;vertical-align:1px}
+
+  /* ---------- 危险句 ---------- */
+  .danger{background:var(--pain-soft);border:1px solid #f0d6c9;border-radius:6px;padding:6px 20px 14px}
+  .danger .item{padding:11px 0;border-bottom:1px dashed #eecec0}
+  .danger .item:last-child{border-bottom:0}
+  .danger .bad{color:#7d3216;font-weight:600;font-size:14.5px;margin:0 0 3px}
+  .danger .why{color:#6b4a3a;font-size:13.5px;margin:0 0 3px}
+  .danger .good{color:var(--fix);font-size:13.5px;margin:0}
+
+  /* ---------- 速记 ---------- */
+  .cheat{background:#16181d;color:#e8e8e2;border-radius:6px;padding:26px 28px;margin:14px 0 0}
+  .cheat h3{color:#fff;margin:0 0 16px;font-size:16px;letter-spacing:.02em}
+  .cheat ol{margin:0;padding-left:22px;counter-reset:none}
+  .cheat li{margin:0 0 11px;font-size:14.5px;line-height:1.72;color:#d6d6ce}
+  .cheat li b{color:#fff}
+  .cheat li code{background:#2a2d33;color:#bfe6e0}
+  .cheat .foot{margin:18px 0 0;padding-top:14px;border-top:1px solid #2c3036;font:500 11.5px/1.7 var(--mono);color:#8b8f96;letter-spacing:.03em}
+
+  footer{padding:40px 0 0;color:var(--mut);font-size:13px}
+
+
+  /* ================= 左右结构 ================= */
+  html,body{height:100%}
+  body{overflow:hidden}
+  .shell{display:flex;height:100vh;align-items:stretch;background:var(--bg)}
+
+  /* 左侧目录 */
+  .side{
+    width:262px;flex:none;display:flex;flex-direction:column;
+    border-right:1px solid var(--line);background:rgba(255,255,255,.55);
+  }
+  .sideTop{padding:16px 15px 13px;border-bottom:1px solid var(--line2)}
+  .sideKicker{
+    font:600 9.5px/1 var(--mono);letter-spacing:.16em;color:var(--teal);
+    background:var(--teal-soft);padding:6px 8px;border-radius:3px;display:inline-block;
+  }
+  .sideTitle{font-size:15.5px;line-height:1.45;font-weight:700;margin:10px 0 11px;letter-spacing:-.2px}
+  .sideActs{display:flex;gap:6px;align-items:center}
+  .sideActs .backLink{
+    font:600 11px/1 var(--mono);color:var(--teal);text-decoration:none;
+    border:1px solid var(--line);background:#fff;border-radius:100px;padding:7px 10px;
+  }
+  .sideActs .backLink:hover{border-color:var(--teal);background:var(--teal-soft)}
+  .btn.sm{font-size:11.5px;padding:7px 12px;border-radius:100px}
+  .sideMeta{margin:10px 0 0;font:500 10px/1.5 var(--mono);color:var(--mut);letter-spacing:.04em}
+
+  .sideNav{flex:1;min-height:0;overflow-y:auto;padding:4px 0 22px}
+  .grp{
+    margin:0;padding:13px 15px 5px;font:600 9.5px/1 var(--mono);
+    letter-spacing:.15em;color:var(--mut);text-transform:uppercase;
+  }
+  .sideNav a{
+    display:flex;gap:7px;align-items:baseline;padding:7px 15px;text-decoration:none;
+    color:var(--ink2);font-size:13.4px;line-height:1.45;
+    border-left:2px solid transparent;transition:background .12s,color .12s;
+  }
+  .sideNav a b{font:600 10px/1 var(--mono);color:var(--mut);flex:none;min-width:24px;padding-top:2px}
+  .sideNav a:hover{background:var(--line2)}
+  .sideNav a.on{background:#fff;border-left-color:var(--teal);color:var(--teal);font-weight:600}
+  .sideNav a.on b{color:var(--teal)}
+  .sub{display:flex;flex-direction:column;padding:0 0 4px}
+  .sideNav a.subItem{padding:5px 15px 5px 30px;font-size:12.4px;color:var(--ink2)}
+  .sideNav a.subItem b{color:var(--pain);min-width:28px}
+  .sideNav a.subItem.on{background:var(--pain-soft);border-left-color:var(--pain);color:#7d3216}
+
+  /* 右侧单页 */
+  .main{flex:1;min-width:0;overflow-y:auto;overflow-x:hidden;background:var(--bg)}
+  .main::-webkit-scrollbar{width:9px}
+  .main::-webkit-scrollbar-thumb{background:#d8d8d2;border-radius:9px}
+  .page{display:none}
+  .page.on{display:block;animation:pg .22s ease-out}
+  @keyframes pg{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+  .pageIn{max-width:900px;margin:0 auto;padding:40px 42px 72px}
+
+  .crumb{
+    font:600 10px/1 var(--mono);letter-spacing:.12em;color:var(--mut);
+    text-transform:uppercase;margin:0 0 20px;padding-bottom:10px;border-bottom:1px solid var(--line2);
+  }
+
+  /* 页内覆盖基础排版里为长文档设的间距 */
+  section{padding:0;border-bottom:0}
+  header.hero{padding:0;border-bottom:0}
+  h1{font-size:30px;margin:16px 0 12px}
+  .cover{margin-bottom:8px}
+  .deck{font-size:15.5px;margin-bottom:16px}
+  .secLead{margin:10px 0 20px}
+  h3{margin:26px 0 10px}
+
+  /* 左侧标签列加宽，「解法 · 三步」不再折行 */
+  .row{grid-template-columns:92px 1fr}
+  .row dt{white-space:nowrap}
+
+  .tableWrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+  .tableHint{display:none;margin:-8px 0 20px;font:600 9.5px/1.5 var(--mono);letter-spacing:.08em;color:var(--mut)}
+  .sideNav a.onlyM{display:none}
+
+  /* 追问链页：一屏能多放一问 */
+  .qa{padding:13px 0}
+  .qa .a{margin:0 0 5px}
+  .qa .q{margin:0 0 6px}
+
+  /* 卡片索引（s03 页内） */
+  .cardIndex{display:grid;grid-template-columns:repeat(auto-fill,minmax(228px,1fr));gap:6px;margin:4px 0 8px}
+  .cardIndex a{
+    display:flex;gap:9px;align-items:baseline;text-decoration:none;
+    background:#fff;border:1px solid var(--line);border-radius:4px;padding:9px 11px;
+    color:var(--ink2);font-size:13px;line-height:1.5;transition:border-color .12s,background .12s;
+  }
+  .cardIndex a:hover{border-color:var(--teal);background:var(--teal-soft)}
+  .cardIndex a i{font:600 10.5px/1 var(--mono);color:var(--pain);font-style:normal;flex:none;padding-top:2px}
+  .cardIndex .leadLine{
+    grid-column:1/-1;font:600 10.5px/1.6 var(--mono);color:var(--mut);
+    letter-spacing:.08em;margin:2px 0;
+  }
+
+  /* 翻页 */
+  .pager{display:flex;gap:10px;margin-top:44px;padding-top:18px;border-top:1px solid var(--line)}
+  .pager a{
+    flex:1;max-width:49%;text-decoration:none;border:1px solid var(--line);background:#fff;
+    border-radius:4px;padding:10px 14px;color:var(--ink2);transition:border-color .12s,background .12s;
+  }
+  .pager a:hover{border-color:var(--teal);background:var(--teal-soft)}
+  .pager a.next{text-align:right;margin-left:auto}
+  .pager .lbl{display:block;font:600 9.5px/1 var(--mono);letter-spacing:.14em;color:var(--mut);margin-bottom:6px}
+  .pager .txt{font-size:13.5px;font-weight:600;color:var(--teal)}
+  .pager .ph{flex:1;max-width:49%}
+
+  @media (max-width:820px){
+    body{overflow:visible;height:auto}
+    .shell{display:block;height:auto}
+    .side{
+      width:auto;position:sticky;top:0;z-index:30;
+      border-right:0;border-bottom:1px solid var(--line);
+      background:rgba(247,247,244,.96);backdrop-filter:blur(8px);
+    }
+    .sideTop{display:none}
+    .sideNav{display:flex;gap:3px;overflow-x:auto;padding:8px 10px;scrollbar-width:none}
+    .sideNav::-webkit-scrollbar{display:none}
+    .grp,.sub{display:none}
+    .sideNav a{
+      padding:7px 9px;border-left:0;border-radius:4px;white-space:nowrap;font-size:12.5px;
+      background:rgba(31,106,107,.07);
+    }
+    .sideNav a b{margin-right:3px}
+    .sideNav a.on{background:var(--teal);color:#fff;border-left:0}
+    .sideNav a.on b{color:rgba(255,255,255,.65)}
+    .sideNav a.onlyM{display:flex;background:#fff;border:1px solid var(--line);color:var(--teal);font-family:var(--mono);font-size:11.5px}
+    .main{overflow:visible;height:auto}
+    .pageIn{padding:20px 16px 56px}
+    h1{font-size:25px}
+    .cardIndex{grid-template-columns:1fr}
+    .pager a{max-width:48%}
+    /* 长文档版里靠 760 断点做的堆叠，这里补回来 */
+    .layerRow{grid-template-columns:1fr}
+    .row{grid-template-columns:1fr;gap:3px}
+    .row dt{padding-top:0}
+    .beat{grid-template-columns:1fr;gap:2px}
+    .story{padding:16px 16px}
+    .cardTop{gap:10px;padding:14px 14px 12px}
+    .cardBody{padding:2px 14px 14px}
+    .cheat{padding:20px 18px}
+    /* 表格：允许横向滑动，别把第三列切掉 */
+    .tableWrap{border:1px solid var(--line);border-radius:5px;background:#fff}
+    .tableHint{display:block}
+    .tableWrap table.box{border:0;min-width:600px}
+    table th,table td{padding:8px 10px;font-size:13px}
+  }
+
+
+  @media print{
+    html,body{height:auto;overflow:visible}
+    body{background:#fff;font-size:10.5pt}
+    .shell{display:block;height:auto}
+    .side,.pager{display:none}
+    .main{overflow:visible;height:auto}
+    .page{display:block!important;page-break-after:always;animation:none}
+    .page:last-child{page-break-after:auto}
+    .pageIn{max-width:none;padding:0}
+    .crumb{color:#666}
+    .card,.story,.qa,.layerRow,table{page-break-inside:avoid}
+    .cardIndex{grid-template-columns:repeat(3,1fr);gap:4px}
+    .cardIndex a{font-size:9pt;padding:5px 7px}
+    .cheat{background:#fff;color:#000;border:1px solid #999}
+    .cheat h3,.cheat li,.cheat li b{color:#000}
+    .cheat li code{background:#eee;color:#000}
+    a{text-decoration:none;color:#000}
+  }
+
+</style>
+</head>
+<body>
+<div class="shell">
+<aside class="side"><div class="sideTop"><span class="sideKicker">INTERVIEW FIELD NOTES</span><p class="sideTitle">四向穿梭车<br>面试作战手册</p><div class="sideActs"><a class="backLink" href="./index.html">← 速查</a><button class="btn sm" type="button" onclick="window.print()">打印</button></div><p class="sideMeta">14 张卡 · 27 页 · ←/→ 翻页</p></div><nav class="sideNav" id="sideNav"><a class="onlyM" href="./index.html">← 速查</a><p class="grp">总览</p><a href="#s00" data-nav="s00"><b>00</b><span>用法</span></a><a href="#s01" data-nav="s01"><b>01</b><span>项目画像</span></a><a href="#s02" data-nav="s02"><b>02</b><span>痛点地图</span></a><p class="grp">痛点卡</p><a href="#s03" data-nav="s03"><b>03</b><span>十四张卡</span></a><div class="sub"><a class="subItem" href="#p01" data-nav="p01"><b>P01</b><span>梯口排队</span></a><a class="subItem" href="#p02" data-nav="p02"><b>P02</b><span>五方不一致</span></a><a class="subItem" href="#p03" data-nav="p03"><b>P03</b><span>倒库率</span></a><a class="subItem" href="#p04" data-nav="p04"><b>P04</b><span>失联重搬</span></a><a class="subItem" href="#p05" data-nav="p05"><b>P05</b><span>断电恢复</span></a><a class="subItem" href="#p06" data-nav="p06"><b>P06</b><span>托盘顶升</span></a><a class="subItem" href="#p07" data-nav="p07"><b>P07</b><span>定位码</span></a><a class="subItem" href="#p08" data-nav="p08"><b>P08</b><span>消防净空</span></a><a class="subItem" href="#p09" data-nav="p09"><b>P09</b><span>检修进人</span></a><a class="subItem" href="#p10" data-nav="p10"><b>P10</b><span>库权边界</span></a><a class="subItem" href="#p11" data-nav="p11"><b>P11</b><span>峰值不达标</span></a><a class="subItem" href="#p12" data-nav="p12"><b>P12</b><span>充电挤产能</span></a><a class="subItem" href="#p13" data-nav="p13"><b>P13</b><span>冷库</span></a><a class="subItem" href="#p14" data-nav="p14"><b>P14</b><span>啃轨</span></a></div><p class="grp">证据</p><a href="#s04" data-nav="s04"><b>04</b><span>成绩单</span></a><a href="#s05" data-nav="s05"><b>05</b><span>三个故事</span></a><p class="grp">防守</p><a href="#s06a" data-nav="s06a"><b>06A</b><span>追问链 · 选型</span></a><a href="#s06b" data-nav="s06b"><b>06B</b><span>追问链 · 实现</span></a><a href="#s06c" data-nav="s06c"><b>06C</b><span>追问链 · 项目</span></a><a href="#s07" data-nav="s07"><b>07</b><span>边界话术</span></a><a href="#s08" data-nav="s08"><b>08</b><span>危险句</span></a><a href="#s09" data-nav="s09"><b>09</b><span>反问</span></a><p class="grp">带走</p><a href="#s10" data-nav="s10"><b>10</b><span>速记</span></a></nav></aside>
+<main class="main" id="main">
+<section class="page" id="s00" data-i="0"><div class="pageIn"><div class="cover"><h1>四向穿梭车立库：<br /><em>十四张痛点卡</em>与它们的解法</h1>
+  <p class="deck">
+    这不是方案书，是<strong>面试口述稿</strong>。划到方案书里，你会得到「分层架构、五方握手、倒库率 0.2」这些正确但没温度的词；
+    面试官要的是另一件事：<strong>这个问题是哪天几点出现的、你怎么把它按到某一层、动完哪个数字变了、代价是什么</strong>。
+    下面每张卡都是这个结构。
+  </p>
+  <div class="heroMeta">
+    <span class="pill">14 张痛点卡</span>
+    <span class="pill">3 个可讲的故事</span>
+    <span class="pill">14 组追问链</span>
+    <span class="pill">数字成绩单</span>
+    <span class="pill">边界话术</span>
+  </div></div>
+
+  <div class="secHead"><span class="secNo">00</span><h2>先看用法：三种时长，三套讲法</h2></div>
+  <p class="secLead">同一个项目，面试给你的时间不同，讲的东西必须不同。用错版本比不讲更伤。</p>
+
+  <div class="tableWrap"><table class="box">
+    <thead><tr><th style="width:150px">你有多少时间</th><th>讲什么</th><th style="width:210px">证明的能力</th></tr></thead>
+    <tbody>
+      <tr><td><b>60 秒</b>（初面、HR 面）</td><td>一句话定位 + 一个数字 + 一个反直觉结论。只用<b>故事 A</b>。</td><td>能把复杂事说清楚</td></tr>
+      <tr><td><b>5 分钟</b>（业务面）</td><td>项目画像 → 两个痛点卡（P01 提升机 + P03 倒库率）→ 成绩单。用<b>故事 B</b>。</td><td>有量纲、有取舍</td></tr>
+      <tr><td><b>20 分钟以上</b>（技术终面）</td><td>按追问链走。你主动抛「边界」，等他来挖。用<b>故事 C / D</b>。</td><td>懂机制、知道哪里不能吹</td></tr>
+    </tbody>
+  </table></div><p class="tableHint">表格较宽 · 左右滑动看全列</p>
+
+  <div class="note">
+    <b>一句提醒，先记住：</b>下面所有数字都是<strong>标定用的示例</strong>——它们的价值在于给你量纲，不在于让你背。
+    讲的时候换成你项目的真实值，但<strong>比例不要改</strong>：提升机单台 45~60 托/时、倒库率乱放 1.5~3 次/托、口前缓存 ≥ 2×梯数、层内车 2~4 台/层——
+    这些比例是物理和排队论定的，改了就是外行。数字可以编得像，比例编不像。
+  </div>
+<nav class="pager"><span class="ph"></span><a class="next" href="#s01"><span class="lbl">下一页 →</span><span class="txt">01 项目画像</span></a></nav></div></section><section class="page" id="s01" data-i="1"><div class="pageIn"><p class="crumb">读前 · 先给对方一个坐标系</p>
+  <div class="secHead"><span class="secNo">01</span><h2>项目画像：先给对方一个坐标系</h2></div>
+  <p class="secLead">面试官问「你做的什么项目」时，不要答「一个自动化立体库」。要答规模、节拍、设备数——这些决定了你遇到的问题是真问题还是玩具问题。</p>
+
+  <div class="tableWrap"><table class="box">
+    <thead><tr><th style="width:180px">维度</th><th style="width:170px">数值（示例）</th><th>为什么这个数重要</th></tr></thead>
+    <tbody>
+      <tr><td>库位数</td><td class="num">7,200 托位</td><td>6 层 × 12 巷 × 2 侧 × 50 深。深位是四向车的成本来源，没有深位就没有倒库问题。</td></tr>
+      <tr><td>峰值吞吐</td><td class="num">220 托/时</td><td>入库 120 + 出库 100。只说日均没意义，瓶颈只在峰值小时暴露。</td></tr>
+      <tr><td>提升机</td><td class="num">6 台 / 50 托·时⁻¹</td><td>整库唯一的跨层通道，容量 1。这是真正的产能上限，不是车。</td></tr>
+      <tr><td>穿梭车</td><td class="num">24 台（4/层）</td><td>车是并行度，不是产能。加车超过瓶颈只会互相堵。</td></tr>
+      <tr><td>巷道 / 层高</td><td class="num">1.7 m / 2.0 m</td><td>巷宽定死路径自由度（单车道互斥），层高定死车顶净空（消防喷淋打架）。</td></tr>
+      <tr><td>口前缓存</td><td class="num">3 位/梯（末期）</td><td>上线只有 1 位——这是 P01 的直接病因，也是改造最便宜的一刀。</td></tr>
+      <tr><td>库温</td><td class="num">常温 + 一个 −25 ℃ 区</td><td>冷库不是「加个门」的事，见 P13。</td></tr>
+      <tr><td>运行制</td><td class="num">两班 16 h，夜班无人</td><td>无人值守 = 你必须有「系统自己能证明刚才发生了什么」的能力，见 P02。</td></tr>
+    </tbody>
+  </table></div><p class="tableHint">表格较宽 · 左右滑动看全列</p>
+
+  <h3>一句话定位（背下来，随时能用）</h3>
+  <p>
+    「我做的是整托四向穿梭车立库的调度与集成，<strong>难点从来不是车怎么走，而是车、提升机、滚筒线、称重、WMS 五方在同一秒里对同一托货达成一致</strong>。
+    我主要负责其中两块：<strong>把提升机当「容量 1 的受管资源」来调度</strong>，和<strong>把倒库率从入库分位这一端压下去</strong>。」
+  </p>
+  <p class="deck" style="font-size:14.5px">
+    这句话为什么有效：① 它否定了外行预期（寻路），立刻显出你进过现场；② 它给出你的「负责边界」（两块，不是全部），可信；
+    ③ 它埋了两个钩子（资源建模、入库决定出库），面试官只要顺着问，你就进入自己的主场。
+  </p>
+<nav class="pager"><a class="prev" href="#s00"><span class="lbl">← 上一页</span><span class="txt">00 用法</span></a><a class="next" href="#s02"><span class="lbl">下一页 →</span><span class="txt">02 痛点地图</span></a></nav></div></section><section class="page" id="s02" data-i="2"><div class="pageIn"><p class="crumb">诊断 · 先分诊，再动手</p>
+  <div class="secHead"><span class="secNo">02</span><h2>痛点地图：十四条，按「该谁修」分层</h2></div>
+  <p class="secLead">
+    面试里最容易掉分的动作，是把所有问题都归到「算法」。真实现场里，十四条痛点只有三条该用搜索算法解，其余是资源建模、契约设计、跨专业协同、维护制度。
+    这张图就是你的「分层定位」能力证明——<strong>看到现象，先问它属于哪一层</strong>。
+  </p>
+
+  <div class="layerMap">
+    <div class="layerRow">
+      <div class="layerName">业务 / 订单层<small>BUSINESS</small></div>
+      <div class="chips">
+        <span class="chip">波次不聚簇 → 车在巷里空跑</span>
+        <span class="chip">加车不加产能</span>
+      </div>
+    </div>
+    <div class="layerRow">
+      <div class="layerName">库位 / 库存层<small>SLOTTING</small></div>
+      <div class="chips">
+        <span class="chip sev2"><b>P03</b>倒库率失控</span>
+        <span class="chip">盘点与账实</span>
+      </div>
+    </div>
+    <div class="layerRow">
+      <div class="layerName">调度层<small>SCHEDULING</small></div>
+      <div class="chips">
+        <span class="chip sev2"><b>P01</b>提升机口排队瘫痪</span>
+        <span class="chip sev2"><b>P11</b>峰值不达标</span>
+        <span class="chip">死锁与预约表</span>
+        <span class="chip">充电挤占产能（P12）</span>
+      </div>
+    </div>
+    <div class="layerRow">
+      <div class="layerName">设备 / 通信层<small>DEVICE</small></div>
+      <div class="chips">
+        <span class="chip sev2"><b>P04</b>WiFi 丢包、指令重发</span>
+        <span class="chip sev2"><b>P05</b>断电后位置丢失</span>
+        <span class="chip sev2"><b>P07</b>定位码失效</span>
+        <span class="chip">托盘顶升失败（P06）</span>
+      </div>
+    </div>
+    <div class="layerRow">
+      <div class="layerName">集成 / 契约层<small>INTEGRATION</small></div>
+      <div class="chips">
+        <span class="chip sev2"><b>P02</b>五方状态不一致</span>
+        <span class="chip sev2"><b>P10</b>WMS / WCS 账权边界</span>
+        <span class="chip">多品牌协议混用</span>
+      </div>
+    </div>
+    <div class="layerRow">
+      <div class="layerName">土建 / 现场层<small>CIVIL &amp; SAFETY</small></div>
+      <div class="chips">
+        <span class="chip sev2"><b>P08</b>消防喷淋吃净空</span>
+        <span class="chip sev2"><b>P09</b>检修进人 vs 生产</span>
+        <span class="chip">安装精度 / 啃轨（P14）</span>
+        <span class="chip">冷库结霜（P13）</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="note">
+    <b>这张图怎么用：</b>面试官问「你遇到最难的问题是什么」，你先说「我先说它落在哪一层」——这一句就把你从「会调参」的人分成「会分诊」的人。
+    分诊能力在这个行业比算法能力稀缺，因为<strong>投错层的人会把半年的预算花在改搜索算法上，而真实病因是喷淋管低了 60 mm</strong>。
+  </div>
+<nav class="pager"><a class="prev" href="#s01"><span class="lbl">← 上一页</span><span class="txt">01 项目画像</span></a><a class="next" href="#s03"><span class="lbl">下一页 →</span><span class="txt">03 十四张卡</span></a></nav></div></section><section class="page" id="s03" data-i="3"><div class="pageIn"><p class="crumb">诊断 · 14 张卡的总入口</p>
+  <div class="secHead"><span class="secNo">03</span><h2>十四张痛点卡</h2></div>
+  <p class="secLead">
+    每张卡的六格是固定的：<b>现场原话 → 量化 → 根因落层 → 解法三步 → 数字结果 → 追问预备</b>。
+    前两格证明你进过现场，后四格证明你不是只进过现场。讲的时候按这个顺序，别倒过来。
+  </p>
+
+  <!-- 卡片索引：直接跳到某张卡 -->
+  <div class="cardIndex">
+    <div class="leadLine">点编号直接跳 —— 每张卡：现场原话 / 量化 / 根因落层 / 解法 / 数字 / 追问</div>
+    <a href="#p01"><i>P01</i>车堵在提升机口，一台梯瘫一层</a>
+    <a href="#p02"><i>P02</i>货「不见了」：五方状态不一致</a>
+    <a href="#p03"><i>P03</i>倒库率 1.7：车在搬别人的货</a>
+    <a href="#p04"><i>P04</i>车失联，恢复后多搬一趟</a>
+    <a href="#p05"><i>P05</i>断电后位置丢失，恢复 2 小时</a>
+    <a href="#p06"><i>P06</i>托盘顶不起来，吃掉 8% 节拍</a>
+    <a href="#p07"><i>P07</i>早上第一趟必报定位丢失</a>
+    <a href="#p08"><i>P08</i>消防喷淋吃净空，审图退回</a>
+    <a href="#p09"><i>P09</i>维修工进巷道，车照常跑</a>
+    <a href="#p10"><i>P10</i>和 WMS 天天吵库位账</a>
+    <a href="#p11"><i>P11</i>设计 220 实测 168，加车无效</a>
+    <a href="#p12"><i>P12</i>下午回充，吞吐掉 15%</a>
+    <a href="#p13"><i>P13</i>−25 ℃ 起动慢、过门斗打滑</a>
+    <a href="#p14"><i>P14</i>试跑第三天开始「啃轨」</a>
+  </div>
+
+  <h3>还有六个小坑（一句话版本，用来填空）</h3>
+  <div class="tableWrap"><table class="box">
+    <thead><tr><th style="width:120px">坑</th><th>一句话讲法</th></tr></thead>
+    <tbody>
+      <tr><td>盘点</td><td>全盘 = 车跑遍 7200 个位，3 天出不来；做<b>循环盘点</b>（每天盘 5% 的巷，按 ABC 加权），差异当天能查。</td></tr>
+      <tr><td>多品牌混用</td><td>VDA 5050 覆盖车，<b>不覆盖提升机和输送线</b>——所以接入层必须是适配器，不能假设「都支持同一个标准」。</td></tr>
+      <tr><td>产能爬坡</td><td>上线不等于达产，<b>3~6 个月</b>（先跑熟 SKU、再跑全 SKU、最后跑峰值）。验收指标要写「达产期」，别写「上线即达产」。</td></tr>
+      <tr><td>人工干预</td><td>「手动模式」是账实不符第一大来源；每次手动干预必须留下<b>谁、为什么、动了哪个位</b>三条记录，否则第二天必差。</td></tr>
+      <tr><td>看板 / 报表</td><td>客户每天问的第一句是「为什么今天慢」。要有<b>瓶颈归因</b>而不是曲线：今天的损失里，梯占多少、缓存占多少、异常占多少。</td></tr>
+      <tr><td>备件与 MTTR</td><td>光电、条码、行走轮是消耗件；<b>MTTR 比 MTBF 更该管</b>——四向车可以坏，但要能在 30 分钟内换掉。</td></tr>
+    </tbody>
+  </table></div><p class="tableHint">表格较宽 · 左右滑动看全列</p><nav class="pager"><a class="prev" href="#s02"><span class="lbl">← 上一页</span><span class="txt">02 痛点地图</span></a><a class="next" href="#p01"><span class="lbl">下一页 →</span><span class="txt">P01 梯口排队</span></a></nav></div></section><section class="page" id="p01" data-i="4"><div class="pageIn"><p class="crumb">痛点卡 P01 / 14 · 车堵在提升机口，一台梯瘫一层</p><article class="card">
+    <div class="cardTop">
+      <div class="cardNo">P01</div>
+      <div class="cardTitle">
+        <h4>车堵在提升机口，一台梯瘫一整层</h4>
+        <div class="cardWhere">调度层 · 资源建模 · 最高频、最伤产能</div>
+        <div class="tags"><span class="tag">定位到层</span><span class="tag">资源建模</span><span class="tag">量化</span></div>
+      </div>
+    </div>
+    <div class="cardBody">
+      <dl style="margin:0">
+        <div class="row quote"><dt>现场原话</dt><dd>「早班九点半波次一起来，3 号梯口横着五台车，最远那台已经退到横向通道上了，把 12 巷的出口堵死。出库时间从 8 分钟变成快一小时。」</dd></div>
+        <div class="row"><dt>量化</dt><dd>单梯 50 托/时 ≈ 20 秒/托；一台车在口上空等 30 秒 = 白丢 1.5 托产能。早班 90 分钟里梯口平均等待 96 秒 → 折算损失约 4.3 托/梯·波次，六台梯合计 26 托，占该波次总量的 12%。</dd></div>
+        <div class="row"><dt>根因 · 三层</dt><dd>
+          <b>①</b> 派车时代价只算「车到取货点的距离」，没把「用哪台梯、从几层到几层、要排多久」算进去——车是奔着货去的，不是奔着产能去的。<br />
+          <b>②</b> 隐式的「先到先得」规则让车提前开到口上等，占住主通道；梯却没准备好。<br />
+          <b>③</b> 口前缓存只有 1 位，第二台车必然退到横向通道——这是物理层面的错，不是软件能救的。
+        </dd></div>
+        <div class="row fix"><dt>解法 · 三步</dt><dd>
+          <ol class="clean">
+            <li><b>代价里加梯。</b>派车代价 = 行驶距离 + 目标梯排队时长 × 权重 + 期望倒库次数 × 倒库代价。这一步让「近但梯堵」的车自动让位给「远但梯空」的车。</li>
+            <li><b>车不到不占机。</b>grant 只锁「名额」不占资源，车 <code>onboard</code> 到位才算真占用；6 秒未到位自动 revoke，名额退回队首。这条治的是「占了号不来」——它比没排上更伤产能，因为队首被一个不来的车占着。</li>
+            <li><b>缓存定容 + 背压。</b>口前缓存加到 3 位（≥ 2×梯数），满了就停发上游任务，让车留在库内等。<b>让车在库里等，比在通道里等便宜一个数量级</b>——库里等只损失自己，通道里等会阻断别人。</li>
+          </ol>
+        </dd></div>
+        <div class="row result"><dt>数字结果</dt><dd>梯口平均等待 <b>96 s → 27 s</b>；出库 P95 <b>47 min → 9 min</b>；峰值吞吐 <b>168 → 214 托/时</b>。</dd></div>
+        <div class="row q"><dt>追问预备</dt><dd><em>「6 秒这个阈值怎么定的？」</em>——量的，不是拍的。车从横向通道口开到轿厢门口的平均 4.2 s、P95 6.8 s，取 6 s 是让 95% 的车不被误杀；再往上放，「占号不来」的成本就会扩散到整队。<em>「revoke 之后那台车怎么办？」</em>——降级为「等下一次派单」，不是原地重试；否则它会继续占着通道。</dd></div>
+      </dl>
+    </div>
+  </article><nav class="pager"><a class="prev" href="#s03"><span class="lbl">← 上一页</span><span class="txt">03 十四张卡</span></a><a class="next" href="#p02"><span class="lbl">下一页 →</span><span class="txt">P02 五方不一致</span></a></nav></div></section><section class="page" id="p02" data-i="5"><div class="pageIn"><p class="crumb">痛点卡 P02 / 14 · 货「不见了」：五方状态不一致</p><article class="card">
+    <div class="cardTop">
+      <div class="cardNo">P02</div>
+      <div class="cardTitle">
+        <h4>货「不见了」：五方对同一托货的状态不一致</h4>
+        <div class="cardWhere">集成层 · 事件模型 · 最容易被讲成「架构」而失去细节</div>
+        <div class="tags"><span class="tag">写契约</span><span class="tag">复盘</span><span class="tag">幂等</span></div>
+      </div>
+    </div>
+    <div class="cardBody">
+      <dl style="margin:0">
+        <div class="row quote"><dt>现场原话</dt><dd>「WMS 说这托在 3 层 07 巷 depth 12，车开过去是空的。查了两小时，发现线体那个『放货完成』的光电信号丢了一个脉冲——PLC 扫描 100 ms，光电抖了一下就没了。」</dd></div>
+        <div class="row"><dt>量化</dt><dd>账实不符日均 3.4 起，平均定位耗时 40 分钟，其中 70% 要人到现场爬货架。夜班无人，异常会挂到第二天早班——一次「货不见了」的真实成本 ≈ 1.5 人·小时 + 一条产线待料。</dd></div>
+        <div class="row"><dt>根因</dt><dd>
+          每一方都有自己的状态机，<b>没有共同的「事实」</b>。放货完成是一个<b>边沿信号</b>，丢了就永远不知道它丢过；
+          账在 WMS、动作在 PLC，中间靠「假设」衔接——而假设不会报错，只会沉默。
+        </dd></div>
+        <div class="row fix"><dt>解法 · 四步</dt><dd>
+          <ol class="clean">
+            <li><b>事件流只追加、同源时钟。</b>一个 <code>traceId</code> 从 WMS 单号贯穿到设备动作；<code>ts</code> 统一取调度侧时钟，否则复盘时因果全乱（PLC、车、调度三块表差几十毫秒就能颠倒因果）。</li>
+            <li><b>命令带幂等键。</b><code>commandId</code> 全局唯一，设备侧保留 10 分钟去重窗口；网络抖一次不能多搬一趟货。</li>
+            <li><b>关键动作双确认。</b>放货完成 = 光电 + 扫码 + 称重「任一不符即挂起」，不猜。</li>
+            <li><b>对账器（reconciler）。</b>每 30 秒比对「调度影子账」与「设备实际」，不一致自动生成核查任务，而不是等人发现。<b>这一条是从「人找异常」变成「异常找人」的分水岭。</b></li>
+          </ol>
+        </dd></div>
+        <div class="row result"><dt>数字结果</dt><dd>账实不符 <b>3.4 起/日 → 0.1 起/日</b>；单次定位 <b>40 min → 3 min</b>（回放直接跳到那条丢失的脉冲）。</dd></div>
+        <div class="row q"><dt>追问预备</dt><dd><em>「为什么不用两阶段提交 / 分布式事务？」</em>——设备端是 PLC，没有事务语义；五个异构系统做 2PC 会把节拍拖长，而且协调者一挂全库停。<b>用「事件 + 幂等 + 最终对账」换「强一致」，是工程上更便宜的正确性</b>——代价是你必须接受「短时间账实可能不一致」，所以对账器是必需品，不是加分项。</dd></div>
+      </dl>
+    </div>
+  </article><nav class="pager"><a class="prev" href="#p01"><span class="lbl">← 上一页</span><span class="txt">P01 梯口排队</span></a><a class="next" href="#p03"><span class="lbl">下一页 →</span><span class="txt">P03 倒库率</span></a></nav></div></section><section class="page" id="p03" data-i="6"><div class="pageIn"><p class="crumb">痛点卡 P03 / 14 · 倒库率 1.7：车在搬别人的货</p><article class="card">
+    <div class="cardTop">
+      <div class="cardNo">P03</div>
+      <div class="cardTitle">
+        <h4>倒库率 1.7 次/托：车整天在搬别人的货</h4>
+        <div class="cardWhere">库位层 · 反直觉结论 · 最能出彩的一张卡</div>
+        <div class="tags"><span class="tag">反直觉</span><span class="tag">量化</span><span class="tag">算账</span></div>
+      </div>
+    </div>
+    <div class="cardBody">
+      <dl style="margin:0">
+        <div class="row quote"><dt>现场原话</dt><dd>「出库 1000 托，实际搬了 2700 趟。客户看报表问：你们车是不是一直在搬没人要的货？」</dd></div>
+        <div class="row"><dt>量化</dt><dd>倒库率 1.7 → 每托出库多付 0.7 次往返（一次往返 = 取 + 放 + 回程，约等于 2.5 次行驶 + 0~1 次提升机）。车效被压到 21 托/车·时，只有理论值的一半。</dd></div>
+        <div class="row"><dt>根因</dt><dd>
+          入库分位按「<b>最近空位</b>」派——这是最符合直觉、也是最贵的规则。后果是浅位（depth 1~2）被 C 类慢动销占满，
+          <b>整条巷道变成一堵墙</b>；同时波次没有聚簇，一张单散在 6 条巷，跑 6 趟还互相变成对方的阻塞。
+        </dd></div>
+        <div class="row fix"><dt>解法 · 三因子 + 一步</dt><dd>
+          <ol class="clean">
+            <li><b>ABC 频次 × 关联规则 × 深度优先</b>，三因子打分而不是单看空位。A 类（20% SKU 占 80% 出库行）压 depth 1~2；同单同波次的 SKU 聚到同巷相邻深度；装填先深后浅，浅位留给 A 类或已知到货波次。</li>
+            <li><b>波次先算阻塞集，统倒统取。</b>不要「取一托倒一次」——同一批目标位的障碍物一起倒、一次往返搬完，往返次数直接砍掉一半以上。</li>
+            <li><b>倒库也是一等任务，进同一条事件流记账。</b>搬了货不记账，第二天盘点必然差。</li>
+          </ol>
+        </dd></div>
+        <div class="row result"><dt>数字结果</dt><dd>倒库率 <b>1.7 → 0.16</b>；出库 1000 托的倒库次数 <b>1700 → 160</b>；车效 <b>21 → 34 托/车·时</b>。</dd></div>
+        <div class="row q"><dt>追问预备</dt><dd><em>「调倒库算法本身能到多少？」</em>——这是这张卡的杀手句：<b>我们试过，把倒库打分调到极限只能从 0.6 优化到 0.45；分位改完直接到 0.16。</b>所以倒库率是入库时决定的，出库端再聪明也只能在既定布局里救火。<em>「那为什么还要写倒库算法？」</em>——因为它决定 0.45 到 0.16 之间那段的<b>稳定性</b>：分位再好，也会有急单和临时插单造出阻塞，倒库算法负责兜住尾部。</dd></div>
+      </dl>
+    </div>
+  </article><nav class="pager"><a class="prev" href="#p02"><span class="lbl">← 上一页</span><span class="txt">P02 五方不一致</span></a><a class="next" href="#p04"><span class="lbl">下一页 →</span><span class="txt">P04 失联重搬</span></a></nav></div></section><section class="page" id="p04" data-i="7"><div class="pageIn"><p class="crumb">痛点卡 P04 / 14 · 车失联，恢复后多搬一趟</p><article class="card">
+    <div class="cardTop">
+      <div class="cardNo">P04</div>
+      <div class="cardTitle">
+        <h4>车走到一半「失联」，恢复后多搬了一趟货</h4>
+        <div class="cardWhere">设备通信层 · 覆盖设计 · 最能证明你懂现场</div>
+        <div class="tags"><span class="tag">懂边界</span><span class="tag">幂等</span><span class="tag">验证方法</span></div>
+      </div>
+    </div>
+    <div class="cardBody">
+      <dl style="margin:0">
+        <div class="row quote"><dt>现场原话</dt><dd>「5 层 03 巷走着走着停住，屏上通信中断，30 秒后自己又动了——但它把同一趟货搬了两遍，账上多了一次入库。」</dd></div>
+        <div class="row"><dt>量化</dt><dd>失联日均 11 次，其中约 1/5 引发重复动作。金属货架 + 密排托盘，库内最差点场强比通道口低 20 dB 以上；WiFi 漫游切换在货架间穿行时每秒可能触发两次。</dd></div>
+        <div class="row"><dt>根因 · 三层</dt><dd>
+          <b>①</b> 覆盖按「平均场强」验收，而车的死点是「最差点」；<br />
+          <b>②</b> 调度 5 秒超时重发，车恢复后先执行缓存指令再执行重发指令，两条都做了；<br />
+          <b>③</b> 指令没有幂等键，重发 = 新任务。
+        </dd></div>
+        <div class="row fix"><dt>解法 · 四步</dt><dd>
+          <ol class="clean">
+            <li><b>幂等键。</b>每条指令带 <code>commandId</code>，车侧去重窗口 10 分钟；重发只是「再问一次」，不是「再做一次」。</li>
+            <li><b>车侧本地缓存 + 断点续传。</b>缓存最近 3 条指令，恢复后按 <code>seq</code> 续，不是从头来。</li>
+            <li><b>心跳 1 秒，3 次丢失判「失联」。</b>失联只冻结该车任务、<b>不清账</b>——清账是最危险的动作，因为货可能已经动了。</li>
+            <li><b>覆盖按最差点验收。</b>每层每巷至少 3 个实测点，RSSI ≥ −67 dBm；不达标就加 AP，不接受「平均达标」。</li>
+          </ol>
+        </dd></div>
+        <div class="row result"><dt>数字结果</dt><dd>失联 <b>11 次/日 → 0.3 次/日</b>；重复搬运 <b>0</b>；因失联导致的产能损失从 3% 降到 0.2%。</dd></div>
+        <div class="row q"><dt>追问预备</dt><dd><em>「为什么不用 5G 或漏波电缆？」</em>——漏波电缆最稳，但每层都要布、改造贵；5G 专网在密排金属货架内同样要逐点优化，车端模组功耗还高。<b>结论是「覆盖设计」比「选什么技术」更决定成败</b>：同一个技术，按平均场强验收就是 11 次/日，按最差点验收就是 0.3 次/日。</dd></div>
+      </dl>
+    </div>
+  </article><nav class="pager"><a class="prev" href="#p03"><span class="lbl">← 上一页</span><span class="txt">P03 倒库率</span></a><a class="next" href="#p05"><span class="lbl">下一页 →</span><span class="txt">P05 断电恢复</span></a></nav></div></section><section class="page" id="p05" data-i="8"><div class="pageIn"><p class="crumb">痛点卡 P05 / 14 · 断电后位置丢失，恢复 2 小时</p><article class="card">
+    <div class="cardTop">
+      <div class="cardNo">P05</div>
+      <div class="cardTitle">
+        <h4>总停 3 秒，恢复花了 2 小时：断电后位置丢失</h4>
+        <div class="cardWhere">设备层 · 恢复流程 · 展示「你写过应急预案」</div>
+        <div class="tags"><span class="tag">流程设计</span><span class="tag">复盘</span></div>
+      </div>
+    </div>
+    <div class="cardBody">
+      <dl style="margin:0">
+        <div class="row quote"><dt>现场原话</dt><dd>「车间总停三秒，起来以后 24 台车有 6 台不知道自己在哪，2 台停在巷道中间把路堵死，最后是人拿手动控制器一台台推出来的。」</dd></div>
+        <div class="row"><dt>量化</dt><dd>恢复 120 分钟，整库停产；提升机轿厢停在半层，车里还困着一台车——这种情况不能发任何 <code>permit_in</code>。</dd></div>
+        <div class="row"><dt>根因</dt><dd>
+          车用「增量编码器 + 条码校准」，掉电后码盘计数丢失，只能靠最近的条码重新标定；
+          而恢复逻辑写成了「重放断电前的任务」——但<b>断电前的世界已经不成立了</b>。
+        </dd></div>
+        <div class="row fix"><dt>解法 · 恢复流程比代码重要</dt><dd>
+          <ol class="clean">
+            <li><b>先寻址，再接单。</b>车恢复后低速跑到最近定位码重标定（每巷每 5 m 一个码），<b>不许带任务寻址</b>——带着货找位置，一旦标错就是把货送错地方。</li>
+            <li><b>不重放，改对账。</b>恢复后「对账 → 重新派单」，旧任务全作废。重放是最诱人的错解，因为代码写起来最简单。</li>
+            <li><b>提升机先回零。</b>轿厢可能停在半层，恢复前禁止任何进入许可，先做层高回零和门锁自检。</li>
+            <li><b>UPS 只保调度和网络，不保车。</b>车的电池本身就是 UPS；关键是<b>允许它自己去找位置</b>，而不是等人来推。</li>
+          </ol>
+        </dd></div>
+        <div class="row result"><dt>数字结果</dt><dd>恢复 <b>120 min → 11 min</b>；恢复期人工推车 <b>0 次</b>；此后 8 个月停电 5 次，全部无人工介入。</dd></div>
+        <div class="row q"><dt>追问预备</dt><dd><em>「为什么不上激光 SLAM 绝对定位？」</em>——巷宽 1.7 m、车顶净空小，激光头装不下且容易被托盘挡；条码 + 编码器在这个工况能到 ±5 mm，够用且便宜。<b>工程上「够用」比「先进」值钱</b>：多花的钱应该花在消防净空和口前缓存上，那才是产能。</dd></div>
+      </dl>
+    </div>
+  </article><nav class="pager"><a class="prev" href="#p04"><span class="lbl">← 上一页</span><span class="txt">P04 失联重搬</span></a><a class="next" href="#p06"><span class="lbl">下一页 →</span><span class="txt">P06 托盘顶升</span></a></nav></div></section><section class="page" id="p06" data-i="9"><div class="pageIn"><p class="crumb">痛点卡 P06 / 14 · 托盘顶不起来，吃掉 8% 节拍</p><article class="card">
+    <div class="cardTop">
+      <div class="cardNo">P06</div>
+      <div class="cardTitle">
+        <h4>托盘把它顶不起来：来料质量吃掉 8% 的节拍</h4>
+        <div class="cardWhere">现场层 · 来料与设备耦合 · 很少人讲，讲了很显功力</div>
+        <div class="tags"><span class="tag">现场细节</span><span class="tag">SLA 思维</span></div>
+      </div>
+    </div>
+    <div class="cardBody">
+      <dl style="margin:0">
+        <div class="row quote"><dt>现场原话</dt><dd>「每天三五次『顶升失败』：要么举不起来，要么举起来歪了，走到一半掉下来。客户说你们设备不行，我们一量托盘，孔位差 12 mm。」</dd></div>
+        <div class="row"><dt>量化</dt><dd>顶升失败 6 次/日，每次处理 8~15 分钟并占一条巷；木托盘受潮变形、板条缺失、含水率超标是主因。顶升爪有效插入深度只有 12 mm，托盘下沉 8 mm 就顶空。</dd></div>
+        <div class="row"><dt>根因</dt><dd>
+          设备按「标准托盘」设计，现场来的是「客户手上的托盘」。<b>这不是设备缺陷，是接口没定义</b>——
+          托盘是这个系统里唯一「不由你控制、却每个动作都依赖」的零件。
+        </dd></div>
+        <div class="row fix"><dt>解法 · 三条防线</dt><dd>
+          <ol class="clean">
+            <li><b>入库口「托盘体检」。</b>视觉测孔位与板条完整 + 高度检测，不合格直接分流到异常口，不进库。</li>
+            <li><b>车侧双判据。</b>顶升载荷 + 位移双判据，举升失败自动降回并报错，<b>不许硬顶</b>——硬顶的后果是掉托，那是安全事件。</li>
+            <li><b>把托盘标准写进合同。</b>尺寸公差、含水率、板条完整性，并把「来料托盘合格率」写成 SLA 条款。<b>用钱换标准，还是用设计容忍，必须在投标时就算清楚。</b></li>
+          </ol>
+        </dd></div>
+        <div class="row result"><dt>数字结果</dt><dd>顶升失败 <b>6 次/日 → 0.4 次/日</b>；掉托 <b>0</b>（这是安全指标，不是效率指标）；入库口分流率 1.2%，基本全是托盘问题。</dd></div>
+        <div class="row q"><dt>追问预备</dt><dd><em>「客户不肯换托盘怎么办？」</em>——那就改设备：加宽顶升爪、增加对中机构，或对「薄托盘」单独标定一套举升参数。但要算清楚：一套对中机构多少钱，客户一年换托盘多少钱。<b>能被算清楚的技术妥协，才叫方案。</b></dd></div>
+      </dl>
+    </div>
+  </article><nav class="pager"><a class="prev" href="#p05"><span class="lbl">← 上一页</span><span class="txt">P05 断电恢复</span></a><a class="next" href="#p07"><span class="lbl">下一页 →</span><span class="txt">P07 定位码</span></a></nav></div></section><section class="page" id="p07" data-i="10"><div class="pageIn"><p class="crumb">痛点卡 P07 / 14 · 早上第一趟必报定位丢失</p><article class="card">
+    <div class="cardTop">
+      <div class="cardNo">P07</div>
+      <div class="cardTitle">
+        <h4>「早上第一趟必报定位丢失」：条码被糊住了</h4>
+        <div class="cardWhere">设备层 · 维护制度 · 一个漂亮的故障树案例</div>
+        <div class="tags"><span class="tag">故障树</span><span class="tag">制度</span></div>
+      </div>
+    </div>
+    <div class="cardBody">
+      <dl style="margin:0">
+        <div class="row quote"><dt>现场原话</dt><dd>「同一条巷，连续两天早上第一趟必报定位丢失，下午就正常。查了三天没查出来，最后发现是清洁工拖地，水渍加粉尘糊住了车道条码。」</dd></div>
+        <div class="row"><dt>量化</dt><dd>定位丢失日均 4 次，每次处理 15 分钟（要人进库、擦码、重启、重新标定）；早班高峰时段发生，堵一条巷就等于砍掉 1/12 的层内产能。</dd></div>
+        <div class="row"><dt>根因</dt><dd>
+          「早上必发、下午正常」这个时间指纹本身就是线索：<b>与班次相关的，一定是人做的事，不是设备随机故障</b>。
+          条码方案本身没错，错在没人负责它的洁净度。
+        </dd></div>
+        <div class="row fix"><dt>解法 · 四步</dt><dd>
+          <ol class="clean">
+            <li><b>车自带清洁刷</b>，每趟经过自动刮一遍；这是最便宜的机械解法。</li>
+            <li><b>丢失后不原地报警，而是「低速沿轨找码」</b>，最多走 3 个码位；找到了自动恢复，找不到才升级报警。<b>把「报警」变成「自愈尝试」，现场处理量直接掉一个量级。</b></li>
+            <li><b>条码材质升级</b>（覆膜 / 不锈钢刻码），耐油污耐水。</li>
+            <li><b>把「定位丢失次数」做成设备健康指标</b>，超阈值自动派工单——从「等它坏」变成「看趋势」。</li>
+          </ol>
+        </dd></div>
+        <div class="row result"><dt>数字结果</dt><dd>定位丢失 <b>4 次/日 → 0.2 次/日</b>；单次处理 <b>15 min → 90 s</b>（多数自愈，不需要人进库）。</dd></div>
+        <div class="row q"><dt>追问预备</dt><dd><em>「能不能换 RFID 或磁钉？」</em>——磁钉精度高但施工贵、改造难；RFID 分米级精度不够做停位。<b>问题不在方案选择，在维护制度</b>：换个方案，粉尘还会糊住新的传感器。</dd></div>
+      </dl>
+    </div>
+  </article><nav class="pager"><a class="prev" href="#p06"><span class="lbl">← 上一页</span><span class="txt">P06 托盘顶升</span></a><a class="next" href="#p08"><span class="lbl">下一页 →</span><span class="txt">P08 消防净空</span></a></nav></div></section><section class="page" id="p08" data-i="11"><div class="pageIn"><p class="crumb">痛点卡 P08 / 14 · 消防喷淋吃净空，审图退回</p><article class="card">
+    <div class="cardTop">
+      <div class="cardNo">P08</div>
+      <div class="cardTitle">
+        <h4>消防审图退回：喷淋管离车顶只剩 60 mm</h4>
+        <div class="cardWhere">土建层 · 跨专业冲突 · 绝大多数候选人讲不出来</div>
+        <div class="tags"><span class="tag">跨专业</span><span class="tag">领导力</span></div>
+      </div>
+    </div>
+    <div class="cardBody">
+      <dl style="margin:0">
+        <div class="row quote"><dt>现场原话</dt><dd>「消防审图退回：货架内喷淋管底距车顶只有 60 mm，喷头布水会被车体遮挡；另外横移通道被防火卷帘压住了，卷帘一落，车就出不来。」</dd></div>
+        <div class="row"><dt>量化</dt><dd>整改窗口 3 周，涉及 6 层的喷淋主管改线 + 2 处卷帘位置调整。若按原图施工，返工成本约等于 2 台提升机。</dd></div>
+        <div class="row"><dt>根因</dt><dd>
+          布局是物流专业画的，消防是另一家画的，两者唯一的交汇点是「货架内净空」——而<b>四向车巷道只有 1.7 m 宽，喷淋主管除了走巷道上方，无处可走</b>，
+          那正好是车的必经之路。这不是谁画错了，是<b>两个专业各自都对，合起来不对</b>。
+        </dd></div>
+        <div class="row fix"><dt>解法 · 四个动作</dt><dd>
+          <ol class="clean">
+            <li><b>布局阶段就拉消防入会</b>，把两个数字定成硬约束：车道净空（车顶 + 150 mm 安全距 + 喷头安装高度）与防火分区边界。</li>
+            <li><b>喷淋管走货架立柱外侧或背货侧</b>，必须横穿车道的地方做「过桥」抬高，而不是压低。</li>
+            <li><b>防火分区按巷道切，卷帘避开提升机口与横移口</b>——这一条改布局时最容易被忘，忘了就是「卷帘一落，车困在里面」。</li>
+            <li><b>用「货架内喷头 + 层板挡板」的合规做法</b>；别想气体灭火（空间大、泄漏大、人在里面要逃生）。</li>
+          </ol>
+        </dd></div>
+        <div class="row result"><dt>数字结果</dt><dd>审图一次通过；车道净空 <b>60 mm → 220 mm</b>；卷帘改位 2 处，未影响库位数量。</dd></div>
+        <div class="row q"><dt>追问预备</dt><dd><em>「这是物流的活吗？」</em>——是。<b>四向库布局 30% 的返工来自跨专业冲突</b>（消防、结构、电气桥架、暖通）。谁画布局，谁就要负责拉通；等审图退回再改，改的是钱和工期。</dd></div>
+      </dl>
+    </div>
+  </article><nav class="pager"><a class="prev" href="#p07"><span class="lbl">← 上一页</span><span class="txt">P07 定位码</span></a><a class="next" href="#p09"><span class="lbl">下一页 →</span><span class="txt">P09 检修进人</span></a></nav></div></section><section class="page" id="p09" data-i="12"><div class="pageIn"><p class="crumb">痛点卡 P09 / 14 · 维修工进巷道，车照常跑</p><article class="card">
+    <div class="cardTop">
+      <div class="cardNo">P09</div>
+      <div class="cardTitle">
+        <h4>维修工进去换个光电，车照常跑</h4>
+        <div class="cardWhere">安全层 · 隔离粒度 · 讲安全最容易空，这条不空</div>
+        <div class="tags"><span class="tag">安全底线</span><span class="tag">粒度设计</span></div>
+      </div>
+    </div>
+    <div class="cardBody">
+      <dl style="margin:0">
+        <div class="row quote"><dt>现场原话</dt><dd>「维修工进 4 层 05 巷换光电，车照常跑，差点撞上。后来规定『进人必须停整层』，产能掉六分之一，生产部天天来找。」</dd></div>
+        <div class="row"><dt>量化</dt><dd>单次检修影响整层 45 分钟 × 每周 3~4 次 ≈ 每月 10 小时/层产能；6 层合计年化约 700 小时，相当于 3 周产能。</dd></div>
+        <div class="row"><dt>根因</dt><dd>
+          安全回路是<b>整库级</b>的（急停拉全库），粒度太粗；而真实需求是<b>巷道级</b>隔离。
+          粒度错一层，代价就是「安全」和「产能」被迫二选一——这是设计缺陷，不是管理问题。
+        </dd></div>
+        <div class="row fix"><dt>解法 · 三级隔离</dt><dd>
+          <ol class="clean">
+            <li><b>巷道口安全门 + 门磁接安全 PLC</b>，门开即「该巷封锁」：调度冻结并改派该巷任务，其余巷道照跑。</li>
+            <li><b>进入前「巷内无车」三重确认</b>（车位置 + 门磁 + 巷口光电），才给「进入许可」，挂牌上锁（LOTO）。</li>
+            <li><b>安全 PLC 永远优先，调度只是申请方。</b>软件可以「申请许可」，不能「授予许可」——这条边界要写进设计文件，不是靠人守。</li>
+          </ol>
+        </dd></div>
+        <div class="row result"><dt>数字结果</dt><dd>单次检修影响 <b>整层 45 min → 单巷 12 min</b>；年化回收约 380 小时产能；未发生一起人车接触。</dd></div>
+        <div class="row q"><dt>追问预备</dt><dd><em>「安全 PLC 和调度系统谁说了算？」</em>——<b>硬线优先，永远。</b>急停、门磁、光幕必须是硬线回路或安全总线（PROFIsafe），不能走普通网络、不能靠软件逻辑判断。这不是保守，是合规底线（GB 11291 / ISO 3691-4 的通行原则）。</dd></div>
+      </dl>
+    </div>
+  </article><nav class="pager"><a class="prev" href="#p08"><span class="lbl">← 上一页</span><span class="txt">P08 消防净空</span></a><a class="next" href="#p10"><span class="lbl">下一页 →</span><span class="txt">P10 库权边界</span></a></nav></div></section><section class="page" id="p10" data-i="13"><div class="pageIn"><p class="crumb">痛点卡 P10 / 14 · 和 WMS 天天吵库位账</p><article class="card">
+    <div class="cardTop">
+      <div class="cardNo">P10</div>
+      <div class="cardTitle">
+        <h4>上线三个月，天天和 WMS 团队吵账</h4>
+        <div class="cardWhere">集成层 · 责任边界 · 最能体现「你带过接口」</div>
+        <div class="tags"><span class="tag">写契约</span><span class="tag">责任划分</span></div>
+      </div>
+    </div>
+    <div class="cardBody">
+      <dl style="margin:0">
+        <div class="row quote"><dt>现场原话</dt><dd>「倒库搬了 200 托。WMS 说库存数量没变，不用记；WCS 说位置变了必须记。月底盘点差 200 托，两边互相甩。」</dd></div>
+        <div class="row"><dt>量化</dt><dd>盘点差异 200 托（占库存 2.8%），对账工单日均 40 条，全是重复解释「这 200 托去哪了」。</dd></div>
+        <div class="row"><dt>根因</dt><dd>
+          没定义<b>「谁是库位账的主」</b>。倒库这种「位置变、数量不变」的动作，是两套账之间的灰色地带——
+          而灰色地带永远没人认领。<b>这不是技术问题，是契约问题。</b>
+        </dd></div>
+        <div class="row fix"><dt>解法 · 一份边界文件</dt><dd>
+          <ol class="clean">
+            <li><b>WMS 是「数量账」的主，WCS 是「位置账」的主</b>，两者通过「库位变更事件」同步。</li>
+            <li><b>倒库由 WCS 发起、WMS 确认</b>，事件里必须带 <code>from / to / depth / reason</code>；<code>reason</code> 字段（入库/出库/倒库/盘点/移库）是审计的唯一入口，省了它就没法查。</li>
+            <li><b>每日 02:00 全量对账</b>，差异自动出工单，<b>禁止人手改库位</b>——手工改库位是账实不符的第一大来源。</li>
+          </ol>
+        </dd></div>
+        <div class="row result"><dt>数字结果</dt><dd>盘点差异 <b>200 → 3 托</b>；对账工单 <b>40 条/日 → 2 条/日</b>；账实一致率 99.94%。</dd></div>
+        <div class="row q"><dt>追问预备</dt><dd><em>「为什么不让 WMS 全管？」</em>——WMS 不知道实时设备状态，而倒库决策必须由调度算（它知道哪台车在哪、哪个位空、倒过去会不会二次阻塞）。让 WMS 管就变成「每次倒库同步调一次接口」，节拍扛不住，而且 WMS 一升级全库停。</dd></div>
+      </dl>
+    </div>
+  </article><nav class="pager"><a class="prev" href="#p09"><span class="lbl">← 上一页</span><span class="txt">P09 检修进人</span></a><a class="next" href="#p11"><span class="lbl">下一页 →</span><span class="txt">P11 峰值不达标</span></a></nav></div></section><section class="page" id="p11" data-i="14"><div class="pageIn"><p class="crumb">痛点卡 P11 / 14 · 设计 220 实测 168，加车无效</p><article class="card">
+    <div class="cardTop">
+      <div class="cardNo">P11</div>
+      <div class="cardTitle">
+        <h4>设计 220 托/时，验收只有 168：加车也没用</h4>
+        <div class="cardWhere">调度层 · 排队论 · 直接对应「你能不能算账」</div>
+        <div class="tags"><span class="tag">算账</span><span class="tag">瓶颈识别</span><span class="tag">取舍</span></div>
+      </div>
+    </div>
+    <div class="cardBody">
+      <dl style="margin:0">
+        <div class="row quote"><dt>现场原话</dt><dd>「验收实测 168，只有设计的 76%，客户要按合同罚款。我们先把车从 24 台加到 30 台，只到 179——多出来的车在巷道里排队。」</dd></div>
+        <div class="row"><dt>量化</dt><dd>6 台梯 × 50 托/时 = 300 托/时理论值，但有效节拍被「车不到位」和「层间切换」吃掉 30%，实际 180 托/时——<b>这就是天花板，车加多少都撞它</b>。</dd></div>
+        <div class="row"><dt>根因 · 三个</dt><dd>
+          <b>①</b> 提升机有效节拍被低估（只算了运行时间，没算「等车到」「门开闭」「换层空驶」）；<br />
+          <b>②</b> 口前缓存只有 1 位，车排队退到主通道，互相堵；<br />
+          <b>③</b> 波次不聚簇，车在巷里来回跑空，空驶率约 40%。
+        </dd></div>
+        <div class="row fix"><dt>解法 · 按瓶颈顺序，不按直觉</dt><dd>
+          <ol class="clean">
+            <li><b>先补梯</b>：6 → 8 台（穿楼板、改井道，投资是车的 6~8 倍，但它是唯一能抬上限的动作）。</li>
+            <li><b>再补缓存</b>：口前加到 3 位/梯（≥ 2×梯数），车不再退到主通道。</li>
+            <li><b>再改波次</b>：聚簇（层→巷→深度）+ 双循环配对（出库回程带一托入库），空驶砍 40%。</li>
+            <li><b>最后才加车</b>：而且是加回 24 台——加车放到最后，甚至要减。</li>
+          </ol>
+        </dd></div>
+        <div class="row result"><dt>数字结果</dt><dd>吞吐 <b>168 → 226 托/时</b>（设计的 102.7%）；车效 <b>21 → 31 托/车·时</b>；车数 <b>30 → 24</b>。</dd></div>
+        <div class="row q"><dt>追问预备</dt><dd><em>「为什么不一开始就多配梯？」</em>——梯要穿楼板、占井道，投资是车的 6~8 倍；而且梯一多，跨层调度复杂度和死锁概率都上升。<b>正确顺序是「梯 → 缓存 → 波次 → 车」，因为吞吐由最慢的一环决定，车只是并行度。</b>这句话能背下来，面试官会记住你。</dd></div>
+      </dl>
+    </div>
+  </article><nav class="pager"><a class="prev" href="#p10"><span class="lbl">← 上一页</span><span class="txt">P10 库权边界</span></a><a class="next" href="#p12"><span class="lbl">下一页 →</span><span class="txt">P12 充电挤产能</span></a></nav></div></section><section class="page" id="p12" data-i="15"><div class="pageIn"><p class="crumb">痛点卡 P12 / 14 · 下午回充，吞吐掉 15%</p><article class="card">
+    <div class="cardTop">
+      <div class="cardNo">P12</div>
+      <div class="cardTitle">
+        <h4>下午三点后车陆续回充，吞吐掉 15%</h4>
+        <div class="cardWhere">调度层 · 能源约束 · 多数人想不到的隐性瓶颈</div>
+        <div class="tags"><span class="tag">隐性瓶颈</span><span class="tag">调度约束</span></div>
+      </div>
+    </div>
+    <div class="cardBody">
+      <dl style="margin:0">
+        <div class="row quote"><dt>现场原话</dt><dd>「每天下午三点以后车一台台回充，充电桩只有两个，排队充电。生产部说你们车不够，其实是桩不够。」</dd></div>
+        <div class="row"><dt>量化</dt><dd>下午吞吐掉 15%；电池循环 1.2 次/日（意味着一天要完整充放一次多，靠机会充电根本补不回来）；充电位还占了巷道口，进一步加剧 P01。</dd></div>
+        <div class="row"><dt>根因</dt><dd>
+          电量没有进调度代价——调度不知道「这台车还能跑 40 分钟」，只知道「它现在离货最近」。
+          <b>把电当成一个不可见的约束，它就会在最贵的时候（高峰）变成硬约束。</b>
+        </dd></div>
+        <div class="row fix"><dt>解法 · 四步</dt><dd>
+          <ol class="clean">
+            <li><b>电量进代价函数</b>：< 30% 只接近距离任务；< 20% 强制回充（硬约束，不可被派单覆盖）。</li>
+            <li><b>充电桩布在低流量巷道端头</b>，且充电位不得占主通道——充电位一旦占通道，回充就等于制造 P01。</li>
+            <li><b>碎片充电</b>：每完成一单，若附近有桩且电量 < 70%，插 90 秒。四向车的电池窗口小、桩位少，「碎片化」比「整段充」务实。</li>
+            <li>这也补上了 P11 的一半解释：<b>车多了抢桩，产能反而不动</b>。</li>
+          </ol>
+        </dd></div>
+        <div class="row result"><dt>数字结果</dt><dd>下午吞吐降幅 <b>15% → 4%</b>；电池循环 <b>1.2 → 0.6 次/日</b>（寿命直接翻倍）；充电排队 0。</dd></div>
+        <div class="row q"><dt>追问预备</dt><dd><em>「换电还是充电？」</em>——四向车轿厢和巷道空间都不支持自动换电，换电要人工，24 小时库不现实。<b>锂电 + 机会充电是主流，代价是「必须把充电算进调度」</b>——不算是省了一次开发，算错了是每天掉 15% 产能。</dd></div>
+      </dl>
+    </div>
+  </article><nav class="pager"><a class="prev" href="#p11"><span class="lbl">← 上一页</span><span class="txt">P11 峰值不达标</span></a><a class="next" href="#p13"><span class="lbl">下一页 →</span><span class="txt">P13 冷库</span></a></nav></div></section><section class="page" id="p13" data-i="16"><div class="pageIn"><p class="crumb">痛点卡 P13 / 14 · −25 ℃ 起动慢、过门斗打滑</p><article class="card">
+    <div class="cardTop">
+      <div class="cardNo">P13</div>
+      <div class="cardTitle">
+        <h4>−25 ℃ 库：早上第一批车「起动慢」，过门斗打滑</h4>
+        <div class="cardWhere">现场层 · 冷库定制 · 有冷库经验的人极少</div>
+        <div class="tags"><span class="tag">细分经验</span><span class="tag">跨专业</span></div>
+      </div>
+    </div>
+    <div class="cardBody">
+      <dl style="margin:0">
+        <div class="row quote"><dt>现场原话</dt><dd>「零下二十五度，早上第一批任务车起动特别慢，编码器报警；门斗结霜，车过门斗的时候轮子打滑，定位偏移。」</dd></div>
+        <div class="row"><dt>量化</dt><dd>低温报警日均 7 次；门斗单次通过 40 秒（双门顺序开闭），是冷库段吞吐的隐性瓶颈；结霜导致单次定位偏移 8~15 mm，累积后需重新标定。</dd></div>
+        <div class="row"><dt>根因</dt><dd>
+          三件事同时发生：<b>电池内阻上升</b>（可用容量掉 30%）、<b>润滑脂变稠</b>（起动扭矩上升）、<b>水汽进库结霜</b>（摩擦系数变、条码模糊）。
+          它不是「设备不耐寒」，是<b>三个物理量同时变差，而参数还是常温标定的那套</b>。
+        </dd></div>
+        <div class="row fix"><dt>解法</dt><dd>
+          <ol class="clean">
+            <li>低温型锂电（−30 ℃ 可用）+ 电池仓加热；起动前预热程序（低功率爬行 30 秒）。</li>
+            <li>门斗做<b>双道门 + 风幕</b>，进出不同时开；门斗内加除湿。</li>
+            <li>轨道<b>电伴热或定期除霜程序</b>；条码换耐低温材质。</li>
+            <li>AP 与相机用低温型，电池仓单独加热——常温设备在冷库里寿命按季度算。</li>
+          </ol>
+        </dd></div>
+        <div class="row result"><dt>数字结果</dt><dd>低温报警 <b>7 次/日 → 0.5 次/日</b>；门斗通过 <b>40 s → 22 s</b>；定位偏移回到 ±5 mm 内。</dd></div>
+        <div class="row q"><dt>追问预备</dt><dd><em>「冷库为什么不用堆垛机？」</em>——冷库里人待不住，堆垛机维护要停机化霜、维修要穿防寒服进库；四向车可以在库外维护、密度更高。<b>代价是设备必须低温定制，价格贵约 30%</b>——这个数字要在选型时就告诉客户。</dd></div>
+      </dl>
+    </div>
+  </article><nav class="pager"><a class="prev" href="#p12"><span class="lbl">← 上一页</span><span class="txt">P12 充电挤产能</span></a><a class="next" href="#p14"><span class="lbl">下一页 →</span><span class="txt">P14 啃轨</span></a></nav></div></section><section class="page" id="p14" data-i="17"><div class="pageIn"><p class="crumb">痛点卡 P14 / 14 · 试跑第三天开始「啃轨」</p><article class="card">
+    <div class="cardTop">
+      <div class="cardNo">P14</div>
+      <div class="cardTitle">
+        <h4>试跑第 3 天，7 巷有 4 处「啃轨」异响</h4>
+        <div class="cardWhere">土建层 · 安装精度 · 讲「验收表」比讲算法更像工程负责人</div>
+        <div class="tags"><span class="tag">验收</span><span class="tag">责任边界</span></div>
+      </div>
+    </div>
+    <div class="cardBody">
+      <dl style="margin:0">
+        <div class="row quote"><dt>现场原话</dt><dd>「空载试跑第三天，3 层 07 巷有四处啃轨异响，车跑偏 20 mm。厂家说轨道没问题，我们一测立柱沉降差，超了。」</dd></div>
+        <div class="row"><dt>量化</dt><dd>跑偏 20 mm（设计允许 ±10 mm）；立柱兼作轨道支撑，地坪不平 + 加载后沉降叠加，累积误差超差。磨合期原计划 2 周。</dd></div>
+        <div class="row"><dt>根因</dt><dd>
+          四向车的轨道就是货架横梁——<b>货架的安装精度直接等于轨道精度</b>，而货架安装精度在土建合同里通常只写到「垂直度 1/1000」，
+          没写「巷道净宽公差」和「轨道标高差」。<b>合同没写的，现场就不会有人测。</b>
+        </dd></div>
+        <div class="row fix"><dt>解法</dt><dd>
+          <ol class="clean">
+            <li>地坪做超平（FF50 / FL35 以上），立柱下加调整垫片；安装后<b>逐跨测轨道标高 + 巷道净宽</b>（激光扫平仪），留测量记录。</li>
+            <li><b>72 小时磨合跑</b>，采集每台车跑偏量，超差处加导向轮或调整垫片。</li>
+            <li><b>合同写「安装精度验收表」</b>：垂直度 1/1000、巷道净宽 ±10 mm、轨道标高 ±3 mm。</li>
+          </ol>
+        </dd></div>
+        <div class="row result"><dt>数字结果</dt><dd>啃轨点 <b>4 → 0</b>；跑偏 <b>20 mm → 6 mm</b>；磨合期 <b>2 周 → 5 天</b>。</dd></div>
+        <div class="row q"><dt>追问预备</dt><dd><em>「这不是设备厂家的事吗？」</em>——是，但集成商要为「整库跑通」负责。<b>精度不达标，最后报出来的故障是「定位丢失」和「啃轨」，背锅的是调度</b>。所以验收表必须写进合同，必须在装车前就定。</dd></div>
+      </dl>
+    </div>
+  </article><nav class="pager"><a class="prev" href="#p13"><span class="lbl">← 上一页</span><span class="txt">P13 冷库</span></a><a class="next" href="#s04"><span class="lbl">下一页 →</span><span class="txt">04 成绩单</span></a></nav></div></section><section class="page" id="s04" data-i="18"><div class="pageIn"><p class="crumb">证据 · 面试官只记数字</p>
+  <div class="secHead"><span class="secNo">04</span><h2>数字成绩单：一页就能问倒你，也能说服你</h2></div>
+  <p class="secLead">面试官只记数字。这张表要能默写，并且任何一个数字被追问「怎么测的」都要答得出来。</p>
+
+  <div class="tableWrap"><table class="box">
+    <thead><tr><th style="width:150px">指标</th><th style="width:150px">上线 / 初期</th><th style="width:150px">稳定期</th><th>目标 &amp; 备注</th></tr></thead>
+    <tbody>
+      <tr><td>峰值吞吐</td><td class="num">168 托/时</td><td class="num"><span class="up">226</span> 托/时</td><td>设计 220。峰值小时口径，不看日均。</td></tr>
+      <tr><td>车效</td><td class="num">21 托/车·时</td><td class="num"><span class="up">31</span> 托/车·时</td><td>理论单机 ~40，实际 80% 是行业上限。</td></tr>
+      <tr><td>倒库率</td><td class="num">1.7 次/托</td><td class="num"><span class="down">0.16</span></td><td>验收线 0.2。分位决定的，不是算法。</td></tr>
+      <tr><td>梯口等待</td><td class="num">96 s</td><td class="num"><span class="down">27 s</span></td><td>目标 ≤ 30 s（约 1.5 个节拍）。</td></tr>
+      <tr><td>出库 P95</td><td class="num">47 min</td><td class="num"><span class="down">9 min</span></td><td>下发到完成，含排队。P95 ≤ 2×P50。</td></tr>
+      <tr><td>账实一致率</td><td class="num">96.1%</td><td class="num"><span class="up">99.94%</span></td><td>验收 ≥ 99.9%。</td></tr>
+      <tr><td>车失联</td><td class="num">11 次/日</td><td class="num"><span class="down">0.3 次/日</span></td><td>按最差点场强验收后才到的。</td></tr>
+      <tr><td>顶升失败</td><td class="num">6 次/日</td><td class="num"><span class="down">0.4 次/日</span></td><td>托盘体检 + 双判据后。</td></tr>
+      <tr><td>断电恢复</td><td class="num">120 min</td><td class="num"><span class="down">11 min</span></td><td>恢复期零人工。</td></tr>
+      <tr><td>检修影响</td><td class="num">整层 45 min</td><td class="num"><span class="down">单巷 12 min</span></td><td>隔离粒度做到巷道。</td></tr>
+    </tbody>
+  </table></div><p class="tableHint">表格较宽 · 左右滑动看全列</p>
+
+  <div class="note">
+    <b>被问「怎么测的」，标准答法三句：</b>① 峰值吞吐按「连续 1 小时完成托数」测，连续 3 天取中位数（不取最好那天）；
+    ② 车效按「该层所有车完成托数 ÷ 车·小时」，含等梯时间（不含就是自欺）；
+    ③ 倒库率按「倒库任务数 ÷ 出库托数」，倒库任务必须走同一条事件流，否则统计不出来——<b>这也是为什么要先做事件模型再做优化</b>。
+  </div>
+<nav class="pager"><a class="prev" href="#p14"><span class="lbl">← 上一页</span><span class="txt">P14 啃轨</span></a><a class="next" href="#s05"><span class="lbl">下一页 →</span><span class="txt">05 三个故事</span></a></nav></div></section><section class="page" id="s05" data-i="19"><div class="pageIn"><p class="crumb">证据 · 按面试时长裁剪</p>
+  <div class="secHead"><span class="secNo">05</span><h2>三个故事：按面试时长裁剪</h2></div>
+  <p class="secLead">同一件事，60 秒版靠结论，3 分钟版靠过程。不要一个版本讲到底——那是背稿子的标志。</p>
+
+  <div class="story">
+    <h4>故事 A · 60 秒电梯版（初面 / HR 面）</h4>
+    <div class="meta">用在哪：自我介绍后半段、被问「讲一个你最得意的项目」</div>
+    <div class="beat"><span>一句话</span><p>整托四向车立库，7200 托位、24 台车、6 台提升机。我不做寻路，我做的是「让车、梯、线、秤、WMS 五方在同一秒里对同一托货达成一致」。</p></div>
+    <div class="beat"><span>一个数字</span><p>最典型的一件事：验收时吞吐只有设计的 76%，客户要罚款。所有人第一反应是加车，加了 6 台只到 179。</p></div>
+    <div class="beat"><span>反转</span><p>真正的瓶颈是提升机——它是整库唯一的跨层通道，容量 1。我们补了 2 台梯、把口前缓存从 1 位加到 3 位、波次改成聚簇加双循环，最后 226 托/时，<b>车还减了 6 台</b>。</p></div>
+    <div class="beat"><span>结论</span><p>所以我一直跟人说：<b>车是并行度，不是产能；吞吐由最慢的那一环决定。</b></p></div>
+  </div>
+
+  <div class="story">
+    <h4>故事 B · 3 分钟（业务面 / 技术面）</h4>
+    <div class="meta">用在哪：被问「讲一个你排查过的问题」——用 P01，因为它有现象、有误判、有量化</div>
+    <div class="beat"><span>情境</span><p>早班波次一起来，3 号梯口横着五台车，最远的退到横向通道，把 12 巷出口堵死，出库时间从 8 分钟变 47 分钟。</p></div>
+    <div class="beat"><span>误判</span><p>第一反应是「路径规划不行」，去改了层内避让。改完 P95 只降了 3 分钟——因为堵的不是路，是<b>排队规则</b>。</p></div>
+    <div class="beat"><span>定位</span><p>把现场日志按「车到达梯口的时刻」排一遍，发现三件事：派车代价里没有梯；车提前到口上等；缓存只有 1 位。三条一叠，就是死结。</p></div>
+    <div class="beat"><span>动作</span><p>① 派车代价加「梯排队时长 × 权重」；② grant 只锁名额，onboard 才算占用，6 秒没到位自动 revoke；③ 缓存加到 3 位 + 背压，满单就让车留在库里等。</p></div>
+    <div class="beat"><span>结果</span><p>梯口等待 96 秒到 27 秒，出库 P95 47 分钟到 9 分钟，峰值 168 到 214。</p></div>
+    <div class="beat"><span>复盘</span><p>如果我重来，我会在<b>第一天就把「梯」写进派车代价</b>，而不是等它变成故障。这类问题的共性是：<b>共享资源只要没被显式建模，就一定会以排队的形式收税。</b></p></div>
+  </div>
+
+  <div class="story">
+    <h4>故事 C · 反直觉版（技术终面，用来制造记忆点）</h4>
+    <div class="meta">用在哪：聊到「你觉得最有价值的优化是什么」——用 P03，最有反差</div>
+    <div class="beat"><span>钩子</span><p>我做过最有效的一次优化，<b>没有写一行算法</b>。</p></div>
+    <div class="beat"><span>背景</span><p>倒库率 1.7 次/托，出库 1000 托实际搬 2700 趟。团队第一反应是改倒库搜索——束搜索、多目标打分，全上了，从 1.7 降到 1.4，再往下就动不了。</p></div>
+    <div class="beat"><span>转折</span><p>我去看了「为什么会有这么多阻塞」，发现病根在上架：分位按「最近空位」派，浅位被慢动销占满，整条巷变成一堵墙。<b>出库端再聪明，也只能在既定布局里救火。</b></p></div>
+    <div class="beat"><span>动作</span><p>改成三因子打分：ABC 频次（A 类压 depth 1~2）、关联规则（同单同波次聚到同巷）、深度优先（先深后浅，浅位留给 A 类或已知波次）。倒库打分本身反而只保留了兜底作用。</p></div>
+    <div class="beat"><span>结果</span><p>1.7 到 0.16。出库 1000 托的倒库次数 1700 到 160，车效 21 到 34。</p></div>
+    <div class="beat"><span>结论</span><p>所以我们内部有个说法：<b>倒库率是入库时决定的，出库端只能救火。</b>调倒库算法最多把 0.6 优化到 0.45，改分位能打到 0.16——差一个数量级。</p></div>
+  </div>
+
+  <div class="story">
+    <h4>故事 D · 架构版（如果对方是架构 / 平台背景）</h4>
+    <div class="meta">用在哪：聊到「系统怎么设计」，用 P02 + 四张表</div>
+    <div class="beat"><span>问题</span><p>五个系统（WMS、调度、车、梯、线体检测），各有各的状态机，没有全局时钟。一次光电抖动丢了个脉冲，货就「不见了」，两天后才发现。</p></div>
+    <div class="beat"><span>结论先行</span><p>这类问题不能用「更强的算法」解，只能用「更便宜的正确性」解：<b>事件 + 幂等 + 最终对账</b>。</p></div>
+    <div class="beat"><span>四张表</span><p>整个集成就四个结构：<code>Task</code>（从哪到哪，带 traceId）、<code>DeviceState</code>（含 mode，自动/手动）、<code>Event</code>（只追加、同源时钟）、<code>Command</code>（带幂等键 <code>commandId</code>）。其余全是适配器的活。</p></div>
+    <div class="beat"><span>为什么不用 2PC</span><p>设备端是 PLC，没有事务语义；五方异构做 2PC 会拖长节拍，协调者一挂全库停。<b>接受短暂不一致 + 30 秒对账，比强一致便宜两个数量级。</b></p></div>
+    <div class="beat"><span>结果</span><p>账实不符 3.4 起/日到 0.1，单次定位 40 分钟到 3 分钟。</p></div>
+  </div>
+<nav class="pager"><a class="prev" href="#s04"><span class="lbl">← 上一页</span><span class="txt">04 成绩单</span></a><a class="next" href="#s06a"><span class="lbl">下一页 →</span><span class="txt">06A 追问链 · 选型</span></a></nav></div></section><section class="page" id="s06a" data-i="20"><div class="pageIn"><p class="crumb">防守 · 选型与方案</p>
+  <div class="secHead"><span class="secNo">06</span><h2>十四组追问链：面试官会怎么挖，你怎么接</h2></div>
+  <p class="secLead">
+    面试官挖深度只有三个动作：<b>要机制</b>（为什么这样能work）、<b>要边界</b>（什么情况下不work）、<b>要验证</b>（你怎么知道它work）。
+    每组答案都按「一句话结论 → 机制 → 边界 → 验证」走，这四段齐了，深度就到位了。
+  </p><div class="qa">
+    <p class="q">四向车和堆垛机怎么选？</p>
+    <p class="a"><span class="lab">结论</span>先按存储单位筛，再按峰值流量筛，最后才比价格。</p>
+    <p class="a"><span class="lab">机制</span>整托 + 多 SKU + 中低流量（80~300 托/时）+ 三年内可能扩产 → 四向车（加车加梯、土建不动）；大流量（> 300）+ SKU 集中 + 不求柔性 → 堆垛机（单台 40~60 托/时但可以叠很多台，且不抢一个梯）。</p>
+    <p class="a"><span class="lab">边界</span>四向车的天花板是提升机。如果峰值已经接近「梯数 × 50」，四向车就没有价格优势了——它省的是土建，不是设备。</p>
+    <p class="a"><span class="lab">验证</span>做两版仿真，同一批订单跑峰值小时，看 P95 和单位托成本，别看设备报价。</p>
+  </div><div class="qa">
+    <p class="q">四向车的死锁怎么避免？</p>
+    <p class="a"><span class="lab">结论</span>两套机制，一套管计划内，一套管计划外。</p>
+    <p class="a"><span class="lab">机制</span>计划内：资源全序 + 单向巷道 + ADG（把路径编译成动作依赖，图无环就永不互锁）。计划外（急单、故障重规划、倒库）：wait-for 图找环 + 挑代价最小的一台超时回滚。</p>
+    <p class="a"><span class="lab">边界</span>ADG 只约束「规划过的那批车」；银行家算法要预知每个任务的最大需求量，现场拿不到——所以别在面试里说银行家算法，那是教科书。</p>
+    <p class="a"><span class="lab">验证</span>每条资源容量都是 1，所以「环」是死锁的充分必要条件，不用算更复杂的；线上跑环检测的耗时和任务量同阶，可以直接常开。</p>
+  </div><div class="qa">
+    <p class="q">为什么不用强化学习做调度？</p>
+    <p class="a"><span class="lab">结论</span>不是效果问题，是「说不清」和「改不动」的问题。</p>
+    <p class="a"><span class="lab">机制</span>现场验收要问「为什么这托货派给这台车」；RL 给不出可审计的理由。客户改个流程（加个质检口、换个波次规则），模型就要重训，而现场不可能等。</p>
+    <p class="a"><span class="lab">边界</span>离线可用的地方可以上：波次聚簇、上架分位、倒库候选位打分——这些有历史数据、错了代价小、可回滚。<b>在线派车不要上。</b></p>
+    <p class="a"><span class="lab">验证</span>我们做过对照：规则打分的方案在 20 个波次上和 RL 持平，但排查异常时规则能一句话说清，这条价值超过 2% 的效率。</p>
+  </div><div class="qa">
+    <p class="q">倒库的代价怎么算？</p>
+    <p class="a"><span class="lab">结论</span>一次倒库 = 一次取 + 一次放 + 一次回程，按「2.5 次行驶 + 0~1 次提升机」估，别只算距离。</p>
+    <p class="a"><span class="lab">机制</span>候选位打分四个因子：距离（同巷优先，跨层等于白送一次提升机）、二次阻塞（挪过去会不会挡住别的热门货）、位等级（浅位是稀缺资源，不能当临时堆场）、批量合并（同批障碍物一起倒）。</p>
+    <p class="a"><span class="lab">边界</span>权重必须可调、可验收；一旦上学习模型，客户问「为什么挪这托」就答不上来。</p>
+    <p class="a"><span class="lab">验证</span>线上统计「倒库后 7 天内又被倒一次」的比例，这是二次阻塞的直接指标；我们压到 4% 以下。</p>
+  </div><div class="qa">
+    <p class="q">车越多产能越高吗？</p>
+    <p class="a"><span class="lab">结论</span>不是。车是并行度，吞吐由最慢的一环决定。</p>
+    <p class="a"><span class="lab">机制</span>层内通道、提升机、口前缓存都是共享资源。车加到一定程度只会互相堵，还会抬高死锁概率。我们加到 30 台只多了 11 托/时，减回 24 台反而到 226。</p>
+    <p class="a"><span class="lab">边界</span>只有当瓶颈是「车不够」时加车才有效——判断方法：看车的时间都花在哪，等梯占比 > 20% 就说明不是车的问题。</p>
+    <p class="a"><span class="lab">验证</span>用排队论估：先算梯的有效节拍，再算需要多少车喂满它，剩下的车就是来抢资源的。</p>
+  </div><nav class="pager"><a class="prev" href="#s05"><span class="lbl">← 上一页</span><span class="txt">05 三个故事</span></a><a class="next" href="#s06b"><span class="lbl">下一页 →</span><span class="txt">06B 追问链 · 实现</span></a></nav></div></section><section class="page" id="s06b" data-i="21"><div class="pageIn"><p class="crumb">防守 · 工程与实现</p><div class="secHead"><span class="secNo">06B</span><h2>追问链 · 工程与实现</h2></div><p class="secLead">容量、验证、资源建模、故障、缓存——这几题考的是「你真的调过」。每组答案都按「结论 → 机制 → 边界 → 验证」四段走。</p><div class="qa">
+    <p class="q">你怎么证明你的优化有效，而不是环境变好了？</p>
+    <p class="a"><span class="lab">结论</span>三重对照：同订单回放、灰度分批、指标拆解。</p>
+    <p class="a"><span class="lab">机制</span>① 同一批历史订单在仿真里跑，改前改后各一遍（控制变量）；② 上线灰度：先改 2 层，另外 4 层做对照，同一时段比；③ 指标拆解：把 P95 拆成排队 + 行驶 + 等梯 + 异常，看是哪一段变了。</p>
+    <p class="a"><span class="lab">边界</span>仿真和实测一定有差（我们差 8~12%），所以仿真只用来验证「方向对不对」，绝对值必须实测。</p>
+    <p class="a"><span class="lab">验证</span>这就是为什么事件模型要第一天定：没有可回放的事件流，你连「改前」都复现不出来，只能凭感觉。</p>
+  </div><div class="qa">
+    <p class="q">提升机为什么不能当成路径图里的一条边？</p>
+    <p class="a"><span class="lab">结论</span>时间尺度差三个数量级。</p>
+    <p class="a"><span class="lab">机制</span>路径决策 5~50 ms，一次提升 40~60 s。把梯的行程塞进时空图，时间轴会长到搜不动；而且失败模式不同——路径可以随时重算，名额必须能撤回。</p>
+    <p class="a"><span class="lab">边界</span>如果只有 2~3 台车、2 层，塞进去也能算；规模一上来就必须抽成「容量 1 的受管资源 + 预约表」。</p>
+    <p class="a"><span class="lab">验证</span>看求解耗时：塞进时空图后，单次规划从 20 ms 涨到秒级，就说明建模错了。</p>
+  </div><div class="qa">
+    <p class="q">断电、断网、设备故障，你分别怎么处理？</p>
+    <p class="a"><span class="lab">结论</span>三种故障对应三种不同的「恢复语义」，不能共用一个超时。</p>
+    <p class="a"><span class="lab">机制</span>断网：幂等 + 断点续传 + 失联只冻结不清账。断电：先寻址后接单，不重放旧任务，改对账重派。设备故障：任务冻结 + 巷级隔离 + 改派，不让单点故障扩散到整层。</p>
+    <p class="a"><span class="lab">边界</span>共用一个超时必然误杀：车的指令超时是秒级，梯的行程是分钟级，线体的放货是十几秒。</p>
+    <p class="a"><span class="lab">验证</span>做故障演练：每月人为拔一次网、断一次电，看恢复时间是否还在 SLO 内。</p>
+  </div><div class="qa">
+    <p class="q">为什么口前缓存要 ≥ 2× 提升机数？</p>
+    <p class="a"><span class="lab">结论</span>让「等」发生在缓存位里，而不是主通道上。</p>
+    <p class="a"><span class="lab">机制</span>一个在装的、一个在等装的，正好覆盖一次装卸周期；少于这个数，第二台车必然退到通道，一退就阻断别人，堵会顺着巷道往回传染。</p>
+    <p class="a"><span class="lab">边界</span>缓存不是越多越好——太多会让车在里面「藏着」，调度看不到真实排队，反而失去背压信号。</p>
+    <p class="a"><span class="lab">验证</span>看「等梯时长」和「主通道占用率」两个指标，前者高说明缓存不够，后者高说明已经溢出了。</p>
+  </div><div class="qa">
+    <p class="q">如果客户要求 400 托/时，你怎么做？</p>
+    <p class="a"><span class="lab">结论</span>先算需要几台梯，再算土建能不能放得下——四向车在这个量级已经不是最优解。</p>
+    <p class="a"><span class="lab">机制</span>400 ÷ 50 = 8 台梯，加 20% 余量要 10 台；10 台梯的井道和端头输送线，土建成本接近堆垛机方案。这时候要么改方案（堆垛机 / 货到人），要么改需求（把峰值削平）。</p>
+    <p class="a"><span class="lab">边界</span>削峰是最便宜的方案：把入库窗口从 4 小时拉到 8 小时，峰值就掉一半，投资能省 30%。<b>但这条只能提给客户，不能自己偷偷改指标。</b></p>
+    <p class="a"><span class="lab">验证</span>用「峰值小时」而不是「日均」做容量规划，否则一定不够。</p>
+  </div><nav class="pager"><a class="prev" href="#s06a"><span class="lbl">← 上一页</span><span class="txt">06A 追问链 · 选型</span></a><a class="next" href="#s06c"><span class="lbl">下一页 →</span><span class="txt">06C 追问链 · 项目</span></a></nav></div></section><section class="page" id="s06c" data-i="22"><div class="pageIn"><p class="crumb">防守 · 项目与边界</p><div class="secHead"><span class="secNo">06C</span><h2>追问链 · 项目与边界</h2></div><p class="secLead">最后四题考的是「你是不是真的在里面待过」：量级、责任边界、失败、复盘。</p><div class="qa">
+    <p class="q">你怎么和 WMS 团队划边界？</p>
+    <p class="a"><span class="lab">结论</span>一句话：WMS 管数量，WCS 管位置，库位变更事件是唯一同步通道。</p>
+    <p class="a"><span class="lab">机制</span>倒库由 WCS 发起（它知道实时状态）、WMS 确认（它管账），事件带 from/to/depth/reason。每日全量对账，差异出工单，禁止人手改库位。</p>
+    <p class="a"><span class="lab">边界</span>倒库这类「位置变、数量不变」的动作是灰色地带，必须在合同或接口文档里<b>写明归属</b>；不写，上线后就天天吵。</p>
+    <p class="a"><span class="lab">验证</span>账实一致率 + 对账工单数，两个指标一起看：一致率高但工单多，说明对账逻辑有问题。</p>
+  </div><div class="qa">
+    <p class="q">说一个你没做成的事。</p>
+    <p class="a"><span class="lab">结论</span>倒库的「二次阻塞」预测我们没做成学习模型，最后退回规则。</p>
+    <p class="a"><span class="lab">机制</span>想做的是「挪到新位置后会不会挡住未来的热门货」，需要未来出库分布预测。用历史数据训了一版，离线看起来不错，上线后遇到促销和新品直接失效。</p>
+    <p class="a"><span class="lab">边界</span>根因是<b>四向车库位布局变化太慢、样本太偏</b>——一个月才几千次倒库，模型学不到稳定规律。</p>
+    <p class="a"><span class="lab">收尾</span>最后用「位等级 + 距离」的固定规则，效果差 3%，但可解释、可调、不会突然失效。<b>这次学到的是：数据量不够的场景，工业规则比模型可靠。</b></p>
+  </div><div class="qa">
+    <p class="q">这个项目里，你自己的贡献边界在哪？</p>
+    <p class="a"><span class="lab">结论</span>直说，别全包。</p>
+    <p class="a"><span class="lab">机制</span>我负责调度内核的两块（提升机资源建模与排程、库位分配与倒库决策）和集成契约（四张消息表 + 对账器）；布局、土建、消防是另一个组，我是提约束的人，不是画图的人；设备侧是厂家，我做验收和联调。</p>
+    <p class="a"><span class="lab">边界</span>这种划分反而加分，因为面试官最怕「什么都是他做的」——那通常意味着他什么都没深入。</p>
+    <p class="a"><span class="lab">验证</span>能说出「我和谁吵过架、吵完怎么定的」，比说「我主导了全部」可信十倍。</p>
+  </div><div class="qa">
+    <p class="q">如果让你重新设计一遍，你会改什么？</p>
+    <p class="a"><span class="lab">结论</span>三件事，按后悔程度排。</p>
+    <p class="a"><span class="lab">机制</span>① 事件模型第一天就定（我们第三个月才补，前面所有异常都靠人肉查）；② 布局阶段就把消防和缓存定容写进硬约束（返工 3 周）；③ 梯的排队从「先到先得」改成「代价里算」（这一个改动值 46 分钟 P95）。</p>
+    <p class="a"><span class="lab">边界</span>这三件事的共同点是：<b>它们都不是算法，但都是「晚了就改不动」的决定</b>。</p>
+    <p class="a"><span class="lab">验证</span>判断标准很简单：这个决定如果做错，是「改一行代码」还是「改一次土建」。后者必须在第一周定完。</p>
+  </div><nav class="pager"><a class="prev" href="#s06b"><span class="lbl">← 上一页</span><span class="txt">06B 追问链 · 实现</span></a><a class="next" href="#s07"><span class="lbl">下一页 →</span><span class="txt">07 边界话术</span></a></nav></div></section><section class="page" id="s07" data-i="23"><div class="pageIn"><p class="crumb">防守 · 不会的地方怎么答</p>
+  <div class="secHead"><span class="secNo">07</span><h2>边界话术：不会的地方怎么答才不掉分</h2></div>
+  <p class="secLead">面试里最贵的不是「不知道」，是「假装知道」被抓到。三档话术，把「不会」变成「我知道自己不会在哪」。</p>
+
+  <div class="tableWrap"><table class="box">
+    <thead><tr><th style="width:130px">掌握程度</th><th style="width:290px">怎么说</th><th>为什么有效</th></tr></thead>
+    <tbody>
+      <tr><td><b>亲手做过</b></td><td>「这块是我做的，具体到 X、Y、Z。数字是……」</td><td>给细节、给数字、给取舍，让对方自己判断深度。</td></tr>
+      <tr><td><b>深度参与 / 看过</b></td><td>「这块是我同事主导的，我参与了对接口和验收。我理解它的机制是……但内部实现我没写。」</td><td>既不冒领，又展示你至少在正确的抽象层上理解它。</td></tr>
+      <tr><td><b>只知道机制</b></td><td>「我没落地过。但我知道它的入口在哪：需要 X 数据、Y 约束、失败时会卡在 Z。如果让我做，我会先验证 Z。」</td><td><b>说出「入口」和「第一个会卡住的地方」，比说「我很感兴趣」强一百倍。</b></td></tr>
+    </tbody>
+  </table></div><p class="tableHint">表格较宽 · 左右滑动看全列</p>
+
+  <div class="note">
+    <b>一个反直觉技巧：</b>主动交出一个边界，比全程防守更显专业。比如讲完提升机排程后加一句——
+    「这块我只做到单库、6 台梯的规模；如果是多库区共享梯，我的排队模型就不够了，得改成分布式资源分配，那是我没做过的。」
+    面试官通常会立刻放松，因为你在替他把关。<b>能自己划边的人，通常不会被怀疑在吹。</b>
+  </div>
+<nav class="pager"><a class="prev" href="#s06c"><span class="lbl">← 上一页</span><span class="txt">06C 追问链 · 项目</span></a><a class="next" href="#s08"><span class="lbl">下一页 →</span><span class="txt">08 危险句</span></a></nav></div></section><section class="page" id="s08" data-i="24"><div class="pageIn"><p class="crumb">防守 · 这十句别说</p>
+  <div class="secHead"><span class="secNo">08</span><h2>危险句式：这十句一出口就掉分</h2></div>
+  <p class="secLead">它们都是「听起来很厉害、但内行一听就知道你没进过现场」的话。</p>
+
+  <div class="danger">
+    <div class="item">
+      <p class="bad">「我们用了强化学习做调度。」</p>
+      <p class="why">除非你能说出「为什么可解释性在这个场景不重要」，否则这是纯减分——现场验收要问「为什么派这台车」。</p>
+      <p class="good">改成：「在线派车用拍卖 + 规则，因为要可审计；离线聚簇试过学习模型，但样本太少，退回了规则。」</p>
+    </div>
+    <div class="item">
+      <p class="bad">「算法全自研。」</p>
+      <p class="why">内行第一反应是「那你怎么验证的」。全自研在仓储行业是负债，不是资产。</p>
+      <p class="good">改成：「核心是自研的（梯的排程、倒库决策），单机寻路用了成熟方案，把精力放在别人不做的部分。」</p>
+    </div>
+    <div class="item">
+      <p class="bad">「我们基本没出什么问题。」</p>
+      <p class="why">四向车库不出问题是不存在的。这句话等于宣布「我没参与过运维」。</p>
+      <p class="good">改成：「上线前三个月每天都有事，最典型的三类我列一下……」</p>
+    </div>
+    <div class="item">
+      <p class="bad">「产能不够就加车。」</p>
+      <p class="why">这是本科生的直觉，也是这个行业最贵的错误（我们为此浪费了 6 台车的预算和半年）。</p>
+      <p class="good">改成：「先看瓶颈在哪一环，通常是提升机；车是最后才加的，甚至要减。」</p>
+    </div>
+    <div class="item">
+      <p class="bad">「这是设备厂家的事。」</p>
+      <p class="why">集成商说这句话，等于承认自己只管软件不管跑通。面试官会立刻担心你甩锅。</p>
+      <p class="good">改成：「设备是厂家的，但整库跑通是我的责任，所以精度验收表我坚持写进合同。」</p>
+    </div>
+    <div class="item">
+      <p class="bad">「我们没有死锁。」</p>
+      <p class="why">有互相等待的资源就有环。说没有，只说明你没看过日志。</p>
+      <p class="good">改成：「计划内用 ADG 预防，计划外靠 wait-for 图检测 + 超时回滚，一个月大概抓 2~3 次。」</p>
+    </div>
+    <div class="item">
+      <p class="bad">「一直在优化性能。」</p>
+      <p class="why">没有量纲的「优化」等于没做。</p>
+      <p class="good">改成：「P95 从 47 分钟到 9 分钟，主要是把梯写进派车代价这一个改动。」</p>
+    </div>
+    <div class="item">
+      <p class="bad">「用了 AI / 数字孪生 / 大模型。」</p>
+      <p class="why">这些词和「四向车库吞吐」之间没有因果链。硬塞只会显得你在凑热词。</p>
+      <p class="good">改成：「仿真我们做了，用来对比改前改后；但它和实测差 8~12%，所以只用来验证方向。」</p>
+    </div>
+    <div class="item">
+      <p class="bad">「五方握手很复杂，我们做了统一协议。」</p>
+      <p class="why">抽象到「统一协议」就没人信了——提升机根本不支持 VDA 5050。</p>
+      <p class="good">改成：「车走 VDA 5050，梯走 Modbus/S7 位信号，线体走干接点；所以接入层必须做适配器，内核只认能力不认型号。」</p>
+    </div>
+    <div class="item">
+      <p class="bad">「这个我没接触过，不太清楚。」（就此打住）</p>
+      <p class="why">不知道不是错，<b>停在这里</b>才是错——你把话语权交出去了。</p>
+      <p class="good">改成：「我没做过，但我知道它的入口和第一个坑在哪，我猜是这样……」把猜测明确说成猜测，然后给出验证方法。</p>
+    </div>
+  </div>
+<nav class="pager"><a class="prev" href="#s07"><span class="lbl">← 上一页</span><span class="txt">07 边界话术</span></a><a class="next" href="#s09"><span class="lbl">下一页 →</span><span class="txt">09 反问</span></a></nav></div></section><section class="page" id="s09" data-i="25"><div class="pageIn"><p class="crumb">防守 · 用反问探测对方</p>
+  <div class="secHead"><span class="secNo">09</span><h2>反问：五个能反推出对方水平的问题</h2></div>
+  <p class="secLead">反问不是礼仪，是探测。对方怎么答，决定你后面讲哪一层。</p>
+
+  <div class="tableWrap"><table class="box">
+    <thead><tr><th style="width:44%">问什么</th><th>听什么</th></tr></thead>
+    <tbody>
+      <tr><td>「你们现在的瓶颈是在设备侧还是调度侧？」</td><td>答得出「梯」的，是懂行的；答「算法不够快」的，多半没进过现场。</td></tr>
+      <tr><td>「验收指标是峰值小时还是日均？达产期多久？」</td><td>能说出「达产期 3~6 个月」的团队，被现场教育过。</td></tr>
+      <tr><td>「库位账在 WMS 还是 WCS？」</td><td>这题一问，对方就知道你带过接口。答「都在 WMS」的，可能没做过倒库。</td></tr>
+      <tr><td>「异常是谁在现场处理——客户的人还是你们的人？」</td><td>这决定了这个岗位是「交付」还是「运维」，也决定你未来半夜会不会被叫起来。</td></tr>
+      <tr><td>「如果我要做一件对产能影响最大的事，你觉得应该从哪开始？」</td><td>这是给对方一个展示的机会，也是听他怎么分诊。<b>顺便看他会不会把问题推回给你。</b></td></tr>
+    </tbody>
+  </table></div><p class="tableHint">表格较宽 · 左右滑动看全列</p>
+<nav class="pager"><a class="prev" href="#s08"><span class="lbl">← 上一页</span><span class="txt">08 危险句</span></a><a class="next" href="#s10"><span class="lbl">下一页 →</span><span class="txt">10 速记</span></a></nav></div></section><section class="page" id="s10" data-i="26"><div class="pageIn"><p class="crumb">带走 · 进门前看这一页</p>
+  <div class="secHead"><span class="secNo">10</span><h2>一页速记：进门前看这十行</h2></div>
+
+  <div class="cheat">
+    <h3>四向穿梭车 · 十句硬话</h3>
+    <ol>
+      <li><b>难点不是车怎么走，是五方在同一秒对同一托货达成一致。</b>（车、梯、线、秤、WMS）</li>
+      <li><b>车是并行度，不是产能；吞吐由最慢的一环决定。</b>顺序永远是：梯 → 缓存 → 波次 → 车。</li>
+      <li><b>提升机 = 容量 1 的电梯 + 门口两个车位。</b>车不到不占机，grant 只锁名额，onboard 才算占用。</li>
+      <li><b>倒库率是入库时决定的，出库端只能救火。</b>乱放 1.5~3 次/托，分位做对 0.1~0.2。</li>
+      <li><b>口前缓存 ≥ 2 × 梯数。</b>让「等」发生在缓存位里，不要在通道上。</li>
+      <li><b>账实不符不是算法问题，是事件模型问题。</b>一个 traceId + 幂等键 + 30 秒对账器。</li>
+      <li><b>共用一条出入库线 = 方向互斥 + 换向清空。</b>能分两条单向线就分，分开只有收益没有成本。</li>
+      <li><b>安全回路必须硬线。</b>软件只能申请许可，不能授予许可；隔离粒度做到巷道，不做整层。</li>
+      <li><b>布局 30% 的返工来自跨专业冲突</b>（消防净空、卷帘位置、桥架）。谁画布局谁拉通。</li>
+      <li><b>代码可以改，土建不能改。</b>凡是要动土建的决定，第一周定完；判断标准：改错的代价是「改一行」还是「改一次施工」。</li>
+    </ol>
+    <p class="foot">口径统一：托/时 = 峰值小时完成托数；车效 = 托/车·小时（含等梯）；倒库率 = 倒库任务数 ÷ 出库托数</p>
+  </div>
+
+  <footer>
+    配 <code>src/data/shuttle.ts</code>（方案侧）一起看：那份讲「应该怎么设计」，这份讲「真实项目里会怎么坏、坏了怎么修、修完怎么证明」。
+    面试用这份，答辩或方案汇报用那份。
+  </footer>
+<nav class="pager"><a class="prev" href="#s09"><span class="lbl">← 上一页</span><span class="txt">09 反问</span></a><span class="ph"></span></nav></div></section>
+</main>
+</div>
+
+<script>
+(function () {
+  var pages = [].slice.call(document.querySelectorAll('.page'));
+  var navs = [].slice.call(document.querySelectorAll('.sideNav a'));
+  var main = document.getElementById('main');
+  var ids = pages.map(function (p) { return p.id; });
+  var byId = {};
+  pages.forEach(function (p) { byId[p.id] = p; });
+
+  function saved() {
+    try { return localStorage.getItem('sh-page'); } catch (e) { return null; }
+  }
+
+  function current() {
+    var h = window.location.hash.replace('#', '');
+    return byId[h] ? h : (saved() || ids[0]);
+  }
+
+  function show(id, scroll) {
+    if (!byId[id]) id = ids[0];
+    pages.forEach(function (p) { p.classList.toggle('on', p.id === id); });
+    navs.forEach(function (a) { a.classList.toggle('on', a.getAttribute('href') === '#' + id); });
+    if (scroll !== false) {
+      if (main) main.scrollTop = 0;
+      window.scrollTo(0, 0);
+    }
+    try { localStorage.setItem('sh-page', id); } catch (e) {}
+    var on = document.querySelector('.sideNav a.on');
+    var box = document.getElementById('sideNav');
+    if (on && box && box.scrollWidth > box.clientWidth + 2) {
+      var b = box.getBoundingClientRect(), o = on.getBoundingClientRect();
+      if (o.left < b.left || o.right > b.right) {
+        box.scrollLeft += (o.left - b.left) - (b.width - o.width) / 2;
+      }
+    }
+  }
+
+  // 所有站内锚点都走切换，不产生真实滚动
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest ? e.target.closest('a[href^="#"]') : null;
+    if (!a) return;
+    var id = a.getAttribute('href').slice(1);
+    if (!byId[id]) return;
+    e.preventDefault();
+    if (window.location.hash === '#' + id) show(id);
+    else window.location.hash = id;
+  });
+
+  window.addEventListener('hashchange', function () { show(current()); });
+
+  // 键盘：左右翻页（输入框内不拦）
+  document.addEventListener('keydown', function (e) {
+    if (e.metaKey || e.ctrlKey || e.altKey) return;
+    var t = e.target;
+    if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.isContentEditable)) return;
+    var id = current();
+    var i = ids.indexOf(id);
+    if (e.key === 'ArrowRight' && i < ids.length - 1) { e.preventDefault(); window.location.hash = ids[i + 1]; }
+    if (e.key === 'ArrowLeft' && i > 0) { e.preventDefault(); window.location.hash = ids[i - 1]; }
+  });
+
+  show(current(), false);
+})();
+</script>
+
+</body>
+</html>

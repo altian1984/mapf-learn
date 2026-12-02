@@ -1,18 +1,32 @@
 export type Category =
   | '单智能体搜索'
   | '多智能体规划'
+  | '执行层'
   | '任务分配'
   | '元启发式'
+
+export type StructItem = {
+  /** 数据结构名，例如「OPEN：索引二叉堆」 */
+  name: string
+  /** 关键说明：为什么选它、复杂度、坑在哪 */
+  note: string
+}
 
 export type Algo = {
   id: string
   name: string
+  /** 一句话类型说明，用在左侧菜单名称后面 */
+  tag: string
   alias?: string
   category: Category
   oneLiner: string
   principle: string
   idea: string
   steps: string[]
+  /** 关键数据结构：实现时真正要落地的容器 */
+  structures?: StructItem[]
+  /** 算法设计的关键点：不变量、取舍、常见坑 */
+  design?: string[]
   strengths: string[]
   weaknesses: string[]
   interview: string[]
@@ -23,6 +37,7 @@ export type Algo = {
 export const categories: Category[] = [
   '单智能体搜索',
   '多智能体规划',
+  '执行层',
   '任务分配',
   '元启发式',
 ]
@@ -47,7 +62,7 @@ export const mapfOverview = {
     '最优 MAPF 在一般图上是 NP-hard',
   ],
   pipeline:
-    '工程常拆成：任务分配 → 单车路径（A*/时空A*/SIPP）→ 多车协调（CBS/ECBS/LaCAM*）→ 局部重规划。',
+    '工程常拆成：任务分配 → 单车路径（A*/时空A*/SIPP）→ 多车协调（CBS/ECBS/LaCAM*）→ 执行（ADG 按依赖下发）→ 局部重规划。',
   interview: [
     '先说清问题：共享地图、时空无碰撞、优化目标',
     '再说为何不能联合 A*：状态维度随车数指数增长',
@@ -59,6 +74,7 @@ export const algorithms: Algo[] = [
   {
     id: 'dijkstra',
     name: 'Dijkstra',
+    tag: '单源最短路',
     category: '单智能体搜索',
     oneLiner: '从起点向外层层扩散，保证先扩展到的点一定是最短路。',
     principle:
@@ -70,7 +86,31 @@ export const algorithms: Algo[] = [
       '松弛所有邻居：若 dist[u]+w < dist[v]，更新并入队',
       '目标出队时即可返回最短路',
     ],
-    strengths: ['正确、完备；边权非负时最优', '实现成熟，面试官好追问细节'],
+    structures: [
+      {
+        name: 'dist[V] / parent[V]',
+        note: '定长为节点数的数组。dist 存当前已知最优值，parent 只在严格变小时改写，回溯就是路径。',
+      },
+      {
+        name: 'OPEN：二叉堆 + 懒删除',
+        note: 'C++ priority_queue、Python heapq 都不支持 decrease-key：重复入队，弹出时比对 dist 丢弃过期条目，堆里最多 O(E) 条。',
+      },
+      {
+        name: 'CLOSED：位图',
+        note: '首次弹出即标记定稿，O(1) 判断。这一步只在边权非负时成立。',
+      },
+      {
+        name: '索引堆 / 配对堆（可选）',
+        note: '支持 decrease-key，稀疏图上是 O(E + V log V)；常数比二叉堆大，一般不值得换。',
+      },
+    ],
+    design: [
+      '不变量是「出队即定稿」：它靠边权非负成立，这是选算法的前提，不是实现细节。',
+      '懒删除 vs 真 decrease-key：前者代码短、堆更大；后者更新快、要维护位置数组。图密就选前者。',
+      '权重先整数化（毫秒），别让浮点累加把「相等」变成不等，堆序和 tie-break 都会抖。',
+      '只求单目标就弹出即返回；要整张距离表才跑完全图，别顺手跑满。',
+    ],
+    strengths: ['正确、完备；边权非负时最优', '实现成熟，细节经得起追问'],
     weaknesses: ['无启发，搜索空间大', '动态障碍 / 时间维扩展后更慢'],
     interview: [
       '和 BFS：BFS 是边权全为 1 的 Dijkstra',
@@ -83,6 +123,7 @@ export const algorithms: Algo[] = [
   {
     id: 'astar',
     name: 'A*',
+    tag: '启发式最短路',
     category: '单智能体搜索',
     oneLiner: '在 Dijkstra 上加启发：优先扩展「看起来更靠近目标」的节点。',
     principle:
@@ -93,6 +134,30 @@ export const algorithms: Algo[] = [
       'OPEN 按 f 排序；CLOSED 记已扩展',
       '弹出 f 最小节点；若是目标则回溯路径',
       '扩展邻居，更新 g / parent，必要时重开',
+    ],
+    structures: [
+      {
+        name: 'OPEN：索引二叉堆',
+        note: '按 f=g+h 排序。节点会重开时用索引堆做 decrease-key（O(log V)）；否则用普通二叉堆 + 懒删除，弹出时校验 g 是否过期。',
+      },
+      {
+        name: 'gScore / cameFrom',
+        note: 'gScore 用数组或哈希表，网格上 key 直接打包成 y*W+x；cameFrom 存父节点，回溯出路径。',
+      },
+      {
+        name: 'CLOSED：位图 / HashSet',
+        note: 'h 一致时可以「弹出即封闭」，不必 reopen；h 只是可采纳时，发现更优 g 必须重开。',
+      },
+      {
+        name: '桶队列（可选）',
+        note: '代价是小整数时用 bucket queue（Dial 思路）把出队降到 O(1) 均摊，比堆快一个数量级。',
+      },
+    ],
+    design: [
+      'h 必须可采纳，最好一致；不一致就要允许 reopen，否则可能返回次优解。',
+      'tie-break 用 (f, -g)：f 相同时先弹 g 大的，实测扩展数能降一个数量级。',
+      '状态 key 用整数编码而不是字符串拼接，哈希开销往往是这类搜索的主要成本。',
+      '内存是真瓶颈：OPEN/CLOSED 都是 O(V)，要省就上 IDA*（深搜 + 阈值）或 SMA*（限内存）。',
     ],
     strengths: ['h 可采纳 ⇒ 最优', '实践中远快于 Dijkstra', '几乎所有 MAPF 底层都用它'],
     weaknesses: ['坏启发 ≈ Dijkstra', '状态含时间/约束后状态空间爆炸', '多车直接联合 A* 维数灾难'],
@@ -107,6 +172,7 @@ export const algorithms: Algo[] = [
   {
     id: 'space-time-astar',
     name: '时空 A*',
+    tag: '带时间维的最短路',
     alias: 'Time-based / Space-Time A*',
     category: '单智能体搜索',
     oneLiner: '把时间当作第三维：状态从 (x,y) 变成 (x,y,t)，在时空里绕开已被占用的格子。',
@@ -120,7 +186,31 @@ export const algorithms: Algo[] = [
       '启发：仍可用空间距离（忽略时间占用），保持可采纳',
       '到达目标后，有时还需在目标处停留到不影响他人（视问题设定）',
     ],
-    strengths: ['直接处理时间冲突与等待', '与 CBS 低层天然契合', '原理直观，面试好讲'],
+    structures: [
+      {
+        name: '状态 key 编码',
+        note: '(x,y,t) 压成整数 t*(W*H) + y*W + x，配 Int32Array 或哈希表；用字符串拼 key 会慢好几倍。',
+      },
+      {
+        name: '预约表 reservation table',
+        note: '常用 Map<cell, Set<t>> 或 Map<t, Set<cell>>，查询 O(1)。CBS 里换成「每车独立的约束集合」，便于回滚。',
+      },
+      {
+        name: 'OPEN：二叉堆',
+        note: '按 f = 到达时刻 + 空间启发排序；g 就是时刻，不用另存路径代价。',
+      },
+      {
+        name: '时间上界 T',
+        note: '决定状态数 |V|×T。常用一个可行解（优先级规划）的 makespan 当上界，超过即判无解。',
+      },
+    ],
+    design: [
+      '等待动作必须显式建模（原地 t→t+1），否则窄通道里永远解不出来。',
+      '目标占用策略先定：到达后能否一直停在目标、是否要求停在目标之外，直接改变搜索空间。',
+      '低层只读全局预约表、只写自己的路径，不要让低层改全局状态，否则 CBS 无法回滚。',
+      '先估 |V|×T 的内存，再决定用时空 A* 还是 SIPP——这一步比调启发更有效。',
+    ],
+    strengths: ['直接处理时间冲突与等待', '与 CBS 低层天然契合', '原理直观，好讲'],
     weaknesses: ['时间维展开后状态多', '时间上界要设，否则可能搜很久', '多车仍不能直接联合搜'],
     interview: [
       '和普通 A*：状态多了时间维；可等待',
@@ -134,6 +224,7 @@ export const algorithms: Algo[] = [
   {
     id: 'sipp',
     name: 'SIPP',
+    tag: '安全区间搜索',
     alias: 'Safe Interval Path Planning',
     category: '单智能体搜索',
     oneLiner: '把时间轴切成「安全区间」，在区间上搜路，专治动态障碍。',
@@ -145,6 +236,25 @@ export const algorithms: Algo[] = [
       '状态 = (cell, safe-interval)',
       '在区间内尽量早到达、尽量晚离开',
       '用类似 A* 在区间图上搜索',
+    ],
+    structures: [
+      {
+        name: '安全区间表',
+        note: '每个格子一个按起点排序的区间数组 [(t_start, t_end)]，查询某个时刻落在哪个区间用二分。',
+      },
+      {
+        name: '状态 (cell, interval)',
+        note: 'key = cell * K + intervalIndex，只存「最早到达时间」；状态数是区间数，不是时刻数。',
+      },
+      {
+        name: 'OPEN：二叉堆',
+        note: '按 f = 最早到达 + 空间 h 排序，h 仍用曼哈顿距离，保持可采纳。',
+      },
+    ],
+    design: [
+      '同一区间内越早到越好：晚到只会减少后续可行性，所以每个状态只保留最早到达时间。',
+      '区间边界由动态障碍决定，约束一改就要重算受影响格子的区间，而不是改一个时刻。',
+      '与 CBS 组合时，一条 (cell,t) 约束可能把一个区间切成两段，区间编号会失效，要重建局部表。',
     ],
     strengths: ['动态障碍下比时空 A* 更紧凑', '常作 CBS / 优先级规划的底层', '可自然处理等待'],
     weaknesses: ['依赖障碍时间表已知', '区间很多时仍贵', '本身不解决多车冲突协商'],
@@ -158,6 +268,7 @@ export const algorithms: Algo[] = [
   {
     id: 'cbs',
     name: 'CBS',
+    tag: '多车最优两层搜索',
     alias: 'Conflict-Based Search',
     category: '多智能体规划',
     oneLiner: '先各自最短路，撞了再加约束拆分——两层搜索解决多车冲突。',
@@ -171,7 +282,31 @@ export const algorithms: Algo[] = [
       '低层重规划；高层按路径总代价选节点',
       '无冲突 ⇒ 返回解（标准 CBS 对常见目标最优）',
     ],
-    strengths: ['最优（SOC 等常见目标下）', '结构清晰，面试超高频', '可插 ICBS、ECBS 等增强'],
+    structures: [
+      {
+        name: '约束树 CT：优先队列',
+        note: '节点 = { 每车约束集, 每车路径, 总代价 }，按代价（SOC / makespan）排序，等价于分支定界。',
+      },
+      {
+        name: '约束集',
+        note: '顶点约束 Set<(agent,cell,t)>、边约束 Set<(agent,u,v,t)>，通常压成整数三元组并哈希，便于比较与去重。',
+      },
+      {
+        name: '冲突检测表',
+        note: '把各车路径展开成 Map<(cell,t), agent> 再扫一遍；比两两比对 O(n²·T) 省得多。',
+      },
+      {
+        name: '已展开约束集集合',
+        note: 'HashSet<constraintSetHash> 拦住「同一组约束从不同分支顺序到达」的重复展开。',
+      },
+    ],
+    design: [
+      '冲突挑哪个决定成败：ICBS 优先选 cardinal conflict（两边都绕不开），CT 规模能差几个数量级。',
+      '低层失败立刻剪枝该节点，不要等它被弹出才发现无解。',
+      '约束用「加否定」而不是「改路径」，低层规划器才能原样复用。',
+      '对称分支要抑制：同一冲突的两个子节点可能导出等价解，靠去重集合拦住。',
+    ],
+    strengths: ['最优（SOC 等常见目标下）', '结构清晰，高频考点', '可插 ICBS、ECBS 等增强'],
     weaknesses: ['高冲突密度时 CT 爆炸', '低层调用次数多', '大规模仓储存算吃力'],
     interview: [
       '点冲突 vs 边冲突的约束怎么写，最好能画图',
@@ -184,6 +319,7 @@ export const algorithms: Algo[] = [
   {
     id: 'ecbs',
     name: 'ECBS',
+    tag: '有界次优搜索',
     alias: 'Enhanced CBS / 口语常说 EBS',
     category: '多智能体规划',
     oneLiner: '给 CBS 加次优界 w：允许解稍差，换数量级加速。',
@@ -195,6 +331,25 @@ export const algorithms: Algo[] = [
       '低层：bounded suboptimal 单车搜索',
       '高层：按代价下界 + focal 启发式选节点',
       '输出解满足 cost ≤ w · OPT',
+    ],
+    structures: [
+      {
+        name: '双队列 OPEN / FOCAL',
+        note: 'OPEN 按 f 排序；FOCAL 只装 f ≤ w·f_min 的节点、按冲突数等次启发排序。两个堆 + 惰性搬运。',
+      },
+      {
+        name: '下界 f_min 与搬运',
+        note: 'f_min 一变就要把 OPEN 里新进入阈值的节点搬进 FOCAL，否则 FOCAL 会空、算法退化成 CBS。',
+      },
+      {
+        name: '低层 bounded A*',
+        note: '低层同样用 focal：先在 w 倍阈值内找到解，再在阈值内挑 h 更小的节点。',
+      },
+    ],
+    design: [
+      'w 是唯一旋钮：w=1 退化成 CBS；仓库场景常用 1.1~2，通常快一个数量级。',
+      '阈值是「当前最优下界 × w」，不是固定代价；下界一变就要重划 FOCAL。',
+      '次优界是相对最优解 OPT 的：回答时讲清 cost ≤ w·OPT，而不是「比初始解好 w 倍」。',
     ],
     strengths: ['工业可用速度', '仍有理论次优保证', '冲突多时远好于 CBS'],
     weaknesses: ['非最优', 'w 要调', '极端拥堵仍可能慢'],
@@ -208,6 +363,7 @@ export const algorithms: Algo[] = [
   {
     id: 'lacam',
     name: 'LaCAM*',
+    tag: '大规模惰性搜索',
     alias: 'Lazy Constraints Addition Search',
     category: '多智能体规划',
     oneLiner: '快速生成可行配置序列，再逐步 refinement 逼近最优。',
@@ -220,8 +376,31 @@ export const algorithms: Algo[] = [
       '遇卡死再补约束 / 换顺序',
       'LaCAM*：继续迭代降低代价',
     ],
+    structures: [
+      {
+        name: '配置 configuration',
+        note: '所有车位置的定长数组 Int32Array[n]，一个配置就是搜索树的一个节点，比较/复制都很便宜。',
+      },
+      {
+        name: '配置哈希表',
+        note: 'Zobrist 哈希增量更新，Map<hash, nodeId> 做配置级去重，避免同一快照被重复展开。',
+      },
+      {
+        name: 'PIBT 优先级表',
+        note: '每步按优先级 + 邻格偏好给每台车挑第一个空闲邻格，一次贪心匹配，不是搜索。',
+      },
+      {
+        name: '惰性约束缓存',
+        note: '卡住时才给某车加「别走这里」的临时约束，按键缓存，不预先枚举所有约束组合。',
+      },
+    ],
+    design: [
+      '关键在「配置级去重 + 后继生成要快」：单配置后继接近 O(n)，不能每次跑一遍低层 A*。',
+      'PIBT 的优先级策略决定可行率；同优先级里要让「暂时不动的车」也有被交换的机会。',
+      'LaCAM 只保证完备（有解就能找到），LaCAM* 才在时间预算内持续降代价，两者别混着讲。',
+    ],
     strengths: ['大规模实例极快', '完备（可找到解）', 'LaCAM* 可收敛到最优'],
-    weaknesses: ['实现细节多于「讲清 CBS」', '面试需说清和 PIBT 的关系', '表述要准确，避免吹成万能'],
+    weaknesses: ['实现细节多于「讲清 CBS」', '需说清和 PIBT 的关系', '表述要准确，避免吹成万能'],
     interview: [
       '定位：快速 MAPF / anytime，不是经典两层 CBS',
       'LaCAM vs LaCAM*：前者快速可行，后者可持续优化',
@@ -230,8 +409,74 @@ export const algorithms: Algo[] = [
     compare: '与 CBS 族互补：一个好讲最优结构，一个好讲规模与速度。',
   },
   {
+    id: 'adg',
+    name: 'ADG',
+    tag: '动作依赖图执行',
+    alias: 'Action Dependency Graph',
+    category: '执行层',
+    oneLiner:
+      '把算好的路径编译成依赖图：每条动作要等它依赖的动作完成才能下发，顺序自然正确，死锁在图上就能看见。',
+    principle:
+      'ADG 不是规划器，而是执行策略：把 MAPF 解里每台车的路径拆成一条条「动作」（从 u 走到 v，走一格或一段），每个动作是一个节点。边有两类：同一台车的前后动作按路径顺序串成链；两车争用同一格/同一条边时，从「先占用者离开那里的那条动作」指向「后进入者的那条动作」。只有所有入边对应的动作都回报完成，这个动作才被下发——也就是只放行这一小段路；机器人执行完就删点，释放它的后继。',
+    idea: '规划管「怎么走」，ADG 管「此刻允许走哪一段」。它把原计划的时间表换成偏序关系：各车可以不同步地跑，但通行顺序仍按原计划保持。',
+    steps: [
+      '用 CBS/ECBS/LaCAM* 之类算出每车完整路径（可带时间）',
+      '把路径拆成动作节点，先加每台车自己的顺序边',
+      '扫冲突：两车都经过同一格或同一条边时，按计划先后加跨车依赖边',
+      '建图后查环——四台车原地换位是最经典的环，有环就先改计划',
+      '运行时只看入度：入边都完成的动作才下发，收到完成回执后删点',
+    ],
+    structures: [
+      {
+        name: '动作图：邻接表 + 入度数组',
+        note: '节点 = 动作，边 = 依赖；inDegree[] 是运行时唯一要读的东西，入度为 0 才可下发。',
+      },
+      {
+        name: '动作索引',
+        note: 'Map<(agent, step), actionId>，用于按车推进窗口、把回执映射回节点。',
+      },
+      {
+        name: '环检测',
+        note: '建图后一次 Kahn 拓扑排序即可；增量加边时用 DFS 查回边或维护强连通分量。',
+      },
+      {
+        name: '回执 / 已下发集合',
+        note: '位图或 Set<actionId>；完成即删点，并把所有后继入度减一。',
+      },
+    ],
+    design: [
+      '1-robust 的前提：同一时间步内的动作不可交换，跨时间步才允许换序；这个不变量搞错就会撞。',
+      '加边必须在授予之前查环，事后发现环说明错误动作已经下发出去了。',
+      '间隔 k 是鲁棒性与吞吐的权衡：k 越大越抗延误，占路越久、环越容易出现。',
+      '执行层要有回执超时重发，丢一条回执就会永久卡住后续动作。',
+    ],
+    strengths: [
+      '不需要全局同步：某台车慢了只让后继等，不会撞',
+      '正确性由图的偏序保证，运行时判断极轻（只看入度）',
+      '死锁显式可见：图上出现环就是死锁，能提前拦下',
+      '天然对接「下发—回执」的调度服务器（如 VDA5050 一类接口）',
+    ],
+    weaknesses: [
+      '路径是写死的：ADG 只调顺序，不改道、不重规划，堵了只能等',
+      '1-robust 版本对通信/执行误差敏感，工程上常留 k 格间隔（k-robust）',
+      '节点数≈总动作数，车多、路长时图会很大',
+      '前车被长时间延误时盲目等待，吞吐下降，需要重排或重规划',
+    ],
+    interview: [
+      '一句话：ADG 是执行策略，把 MAPF 计划编译成「动作 + 依赖」的偏序图',
+      '和 CBS 分工：CBS 保证「路径无冲突」，ADG 决定「执行时谁先走」',
+      '和整条路径一次性锁死：ADG 靠依赖而不是固定时刻表，允许不同步',
+      '怎么发现死锁：找环；环只可能跨同一个时间步，按步 DFS 即可',
+      '车被延误怎么办：按原顺序等 → 局部重规划 → 重排序（SADG / 滚动时域）',
+      '加分项：1-robust 与 k-robust 的区别，SADG 允许安全地换顺序',
+    ],
+    compare: '规划层（CBS/ECBS/LaCAM*）之后的执行层；本页「路径锁定与 DAG」讲的就是它的工程形态，ADG 是这套东西的正式名字。',
+    complexity: '节点≈总动作数 Σ 路径长度；建图 O(动作数 + 冲突对)；流程只看入度',
+  },
+  {
     id: 'hungarian',
     name: '匈牙利算法',
+    tag: '二分图最优匹配',
     alias: 'Hungarian / Kuhn–Munkres',
     category: '任务分配',
     oneLiner: '二分图最小代价完美匹配：车 ↔ 任务一对一最优分配。',
@@ -243,6 +488,29 @@ export const algorithms: Algo[] = [
       '初始化顶标，找相等子图',
       '找增广路扩大匹配',
       '否则调整顶标，重复直到完美匹配',
+    ],
+    structures: [
+      {
+        name: '代价矩阵 C[n][m]',
+        note: '行优先连续数组；先做行/列减最小值归一化，顶标初值才可行。',
+      },
+      {
+        name: '顶标 u[n], v[m] + 匹配表',
+        note: '相等子图由 u[i]+v[j]==C[i][j] 定义，增广路只在这张子图上走。',
+      },
+      {
+        name: 'slack[] + 访问标记',
+        note: '每轮 BFS 维护 slack[j] = min(u[i]+v[j]-C[i][j])，一次 O(n²) 更新，总 O(n³)。',
+      },
+      {
+        name: '稀疏替代：最小费用流',
+        note: '有禁配、不平衡、多任务时直接用 SSP/JV，比补成方阵再跑匈牙利省得多。',
+      },
+    ],
+    design: [
+      '归一化不是可选步骤：不先减最小值，顶标不可行，增广路会走错。',
+      '代价矩阵必须是真实可达代价：用欧氏距离代替绕障距离，分配结果会在有障碍的地方翻车。',
+      'n 到几千就换拍卖/JV，O(n³) 在那种规模只剩理论意义。',
     ],
     strengths: ['分配最优、确定性', 'O(n³) 对中小规模可接受', '和路径规划解耦清晰'],
     weaknesses: ['不处理行驶冲突', '动态任务要重跑', '大规模可改用近似/拍卖'],
@@ -257,6 +525,7 @@ export const algorithms: Algo[] = [
   {
     id: 'auction',
     name: '拍卖算法',
+    tag: '分布式竞拍分配',
     alias: 'Auction Algorithm',
     category: '任务分配',
     oneLiner: '车给任务「出价」，价高者得，迭代到近似最优匹配。',
@@ -268,6 +537,25 @@ export const algorithms: Algo[] = [
       '未分配者对最想要的任务出价',
       '价高者占据，被挤掉的重新拍',
       '价格只增不减，直到都分配完',
+    ],
+    structures: [
+      {
+        name: 'price[j] / owner[j]',
+        note: '每个任务一个价格与当前持有者；价格只增不减，这是终止性的来源。',
+      },
+      {
+        name: '每车的候选队列',
+        note: '按 value−price 排序（或堆取最大），出价只看队首，被抢走再取下一个。',
+      },
+      {
+        name: 'ε 与整数价格',
+        note: '价格用整数单位、ε 取整数步长；浮点累加会让价格差小于 ε 时无法判定收敛。',
+      },
+    ],
+    design: [
+      'ε 决定最优性间隙：解满足 ε-互补松弛，ε 越小越接近最优、轮数越多。',
+      'ε-scaling（先大 ε 快速收敛，再逐步减小）是让轮数可控的标准技巧。',
+      '价格只增不减才能保证终止；允许降价会出现两个 agent 反复抬价的循环。',
     ],
     strengths: ['易并行 / 分布式', '动态任务友好', '实现直觉强'],
     weaknesses: ['一般是近似最优', '步长/ε 影响质量与轮数', '仍不处理路径冲突'],
@@ -281,6 +569,7 @@ export const algorithms: Algo[] = [
   {
     id: 'ga',
     name: '遗传算法',
+    tag: '元启发式搜索',
     alias: 'GA / Genetic Algorithm',
     category: '元启发式',
     oneLiner: '把路径或分配编码成「染色体」，交叉变异，优胜劣汰。',
@@ -293,14 +582,133 @@ export const algorithms: Algo[] = [
       '选择 → 交叉 → 变异',
       '迭代直到代数/收敛；输出当前最优个体',
     ],
+    structures: [
+      {
+        name: '个体编码',
+        note: '排列用 Int32Array（任务顺序 / 优先级）；路径用方向串或 waypoint 列表，保证随时可解码。',
+      },
+      {
+        name: '种群 + 适应度数组',
+        note: '定长数组按代复用（避免每代 GC）；适应度 = 代价 + 冲突/超时惩罚。',
+      },
+      {
+        name: 'OX / PMX 交叉',
+        note: '排列编码不能单点交叉（会出重复任务），要用顺序交叉 OX 或部分匹配 PMX。',
+      },
+      {
+        name: '精英 + 去重哈希',
+        note: '每代保留前 k 个精英，用编码哈希挡住重复个体，防止种群早熟。',
+      },
+    ],
+    design: [
+      '编码合法性优先：交叉/变异后必须仍是合法排列或合法路径，否则大量个体无法评估。',
+      '惩罚项权重要标定：冲突惩罚太小解不可行，太大搜索不敢探索。',
+      'GA 只适合做外层（优先级 / 任务顺序），内层仍要确定性规划器给真实代价。',
+    ],
     strengths: ['黑盒目标也能用', '易加业务约束', '可并行评估'],
-    weaknesses: ['无最优保证', '调参敏感', '面试要说清适用边界'],
+    weaknesses: ['无最优保证', '调参敏感', '要说清适用边界'],
     interview: [
       '何时用：精确法超时、目标非标准',
       '和 CBS：GA 是元启发；CBS 有最优/次优理论',
       '编码例子：优先级排列 → 再跑优先级规划',
     ],
     compare: '常「GA/拍卖做分配 + CBS/优先级做路径」。',
+  },
+]
+
+/** 跨算法通用的设计决策：同一套骨架，差别基本都落在这几条上 */
+export const designPrinciples = [
+  {
+    title: '状态怎么定义',
+    body: '状态 = 做下一步决策所需的最小历史。位置不够就加时间，转弯有差别就加朝向，有载重/速度就加对应维度。少一维解错，多一维规模爆炸——MAPF 里几乎一半的工程权衡都是这句话。',
+    usedIn: ['时空 A*', 'SIPP', '转弯代价'],
+  },
+  {
+    title: '排序键决定算法',
+    body: '骨架都是「弹出键最小 → 松弛邻居 → 入队」，换键就是换算法：FIFO（代价全等）、g（Dijkstra）、g+h（A*）、focal 双阈值（ECBS）、桶（小整数代价）。选错键不是慢一点，是结果错。',
+    usedIn: ['BFS', 'A*', 'ECBS'],
+  },
+  {
+    title: '启发：可采纳是底线，一致是加速',
+    body: 'h ≤ h* 才能保最优；h 一致（h(n) ≤ w + h(n′)）才能「弹出即封闭」，不必 reopen。h 越准，扩展集合从以起点为心的球收成以起终点为焦点的椭圆。高估的 h 就是贪心，快但不再最优。',
+    usedIn: ['Dijkstra', 'A*', '时空 A*'],
+  },
+  {
+    title: '去重：图搜索的第一性能杠杆',
+    body: 'CLOSED 位图、约束集哈希、配置的 Zobrist 哈希，本质都是「同一状态只展开一次」。去重键少了维度会误剪正确解，多了维度则退化成不去重。这一条通常比换算法更能决定跑不跑得完。',
+    usedIn: ['A*', 'CBS', 'LaCAM*'],
+  },
+  {
+    title: '约束加否定，不改路径',
+    body: 'CBS 只写「禁止某车某时刻占某格」，低层自己去找新路；SIPP 把约束翻译成区间切分；ADG 把约束翻译成依赖边。约束保持可局部化、可回滚，低层规划器才能原样复用。',
+    usedIn: ['CBS', 'SIPP', 'ADG'],
+  },
+  {
+    title: '分层：不同时间尺度用不同算法',
+    body: '分配（秒级，匈牙利/拍卖）→ 单车路径（十毫秒级，A*/时空 A*）→ 多车协调（百毫秒级，CBS/ECBS/LaCAM）→ 执行（十毫秒级，ADG）。跨层只传「代价」和「约束」，不传内部状态，否则层与层会耦合成一坨。',
+    usedIn: ['整体流水线'],
+  },
+  {
+    title: '增量与 anytime：先可行，再变好',
+    body: '局部窗口重规划、CT 复用、LaCAM* 的持续优化、ECBS 的次优界，都是同一个思路：工业系统不追求一次算到最优，而追求随时可停、随时可用。给出「当前最好解 + 上界」比一个迟迟不来的最优解更有价值。',
+    usedIn: ['ECBS', 'LaCAM*', 'ADG'],
+  },
+  {
+    title: '工程实现：常数决定能不能落地',
+    body: '权重整数化、状态 key 用位打包整数、容器数组化/对象池、堆用懒删除、提前估算内存上界。同一个算法，实现差 10 倍很常见，能说出这些细节通常比多背一个算法更加分。',
+    usedIn: ['全部'],
+  },
+]
+
+/** 数据结构选型速查：需求 → 结构 → 代价 → 典型场景 */
+export const dsTable = [
+  {
+    need: '按 key 反复取最小',
+    pick: '二叉堆（priority_queue / heapq）',
+    cost: '入队 O(log n)，弹出 O(log n)',
+    where: '所有带 OPEN 的搜索，默认选择',
+  },
+  {
+    need: '要改堆里已有节点的 key',
+    pick: '索引堆 / 配对堆',
+    cost: 'decrease-key O(log n)（配对堆均摊）',
+    where: 'A* 重开、Dijkstra 稠密图；否则用懒删除',
+  },
+  {
+    need: '代价是小整数，要更快',
+    pick: '桶队列（Dial / bucket queue）',
+    cost: '出入队 O(1) 均摊',
+    where: '网格 + 整数权重，比堆快一个数量级',
+  },
+  {
+    need: '多维小整数做 key',
+    pick: '位打包整数（t*WH + y*W + x）',
+    cost: 'O(1)，无哈希',
+    where: '(x,y) / (x,y,t) / (cell,interval) 状态编码',
+  },
+  {
+    need: '每格的时间占用查询',
+    pick: '区间数组 + 二分',
+    cost: '查询 O(log k)，k = 区间数',
+    where: 'SIPP 的安全区间表',
+  },
+  {
+    need: '海量状态去重',
+    pick: '哈希表 / 布隆过滤器',
+    cost: 'O(1)；布隆有假阳性',
+    where: 'CLOSED 表；布隆只能用在「误判只多算」的场合',
+  },
+  {
+    need: '整个配置（多车位置）去重',
+    pick: 'Zobrist 哈希 + Map',
+    cost: '增量更新 O(1)',
+    where: 'LaCAM* 的配置级去重',
+  },
+  {
+    need: '判断依赖是否成环',
+    pick: '拓扑排序（Kahn）/ DFS 回边',
+    cost: 'O(V+E)',
+    where: 'ADG 下发前查死锁',
   },
 ]
 
@@ -314,7 +722,7 @@ export const compareRows = [
   { scene: '车↔任务一对一最优分配', pick: '匈牙利' },
   { scene: '分布式 / 在线任务分配', pick: '拍卖算法' },
   { scene: '目标复杂、精确法吃力', pick: 'GA 等元启发式（常只做分配或优先级）' },
-  { scene: '路径算出后怎么安全执行', pick: '只锁定前缀窗口，依赖关系保持 DAG' },
+  { scene: '路径算出后怎么安全执行', pick: 'ADG（动作依赖图）：按依赖只下发一段，图无环即无死锁' },
 ]
 
 export const talkTrack = [
@@ -322,14 +730,14 @@ export const talkTrack = [
   '单车：Dijkstra ⊂ A*；有时间占用用时空 A*，再用 SIPP 压缩时间维。',
   '多车：联合 A* 不可行 → CBS 两层最优；要速度用 ECBS；要规模用 LaCAM*。',
   '冲突两类必答：vertex conflict（同时同格）与 edge conflict（对向互换）。',
-  '执行层：路径算完后只锁定前一段，用 DAG 写明每台车此刻能走的格子，避免循环等待。',
-  '落地句式：「拍卖/匈牙利派单，ECBS + 时空A*/SIPP 规划，再按窗口锁定执行。」',
+  '执行层：路径拆成动作编译成 ADG（动作依赖图），按依赖只下发下一段路；图无环即无死锁。',
+  '落地句式：「拍卖/匈牙利派单，ECBS + 时空A*/SIPP 规划，再编译 ADG 按依赖下发执行。」',
 ]
 
 export const pathLockDag = {
   title: '路径锁定与 DAG',
   oneLiner:
-    '规划给出整条路，执行只放行前一段：每台车当前能走的格子被明确锁住，依赖关系保持成有向无环图。',
+    '规划给出整条路，执行只放行前一段：每台车当前能走的格子被明确锁住，依赖关系保持成有向无环图。它的正式名字是 ADG（Action Dependency Graph，动作依赖图）。',
   why: '整条路径一次性占满会挡死别人，而且两车路径交叉时「现在到底谁能进这格」说不清。仓库里常见做法是规划与执行分开：全局路径是计划，锁定窗口才是通行权。',
   principle: [
     '规划器（CBS/ECBS/时空 A*）先给出每台车的完整路径：一串格子或边。',
@@ -352,8 +760,8 @@ export const pathLockDag = {
     '窗口推不动、任务变化或偏差过大时，触发局部/全局重规划，再重新锁定。',
   ],
   interview: [
-    '一句话：路径是计划，锁是通行权；锁的依赖必须是 DAG。',
-    '和 CBS 的区别：CBS 解决「整条路是否无冲突」；DAG 锁定解决「此刻每台车允许走到哪」。',
+    '一句话：路径是计划，锁是通行权；锁的依赖必须是 DAG —— 这就是 ADG（动作依赖图）的核心。',
+    '和 CBS 的区别：CBS 解决「整条路是否无冲突」；ADG / DAG 锁定解决「此刻每台车允许走到哪」。',
     '窗口长短：太短则频繁停车、吞吐差；太长则过度占用、灵活性差，还更容易顶出环。',
     '死锁：等待图出现环就拒绝这次加锁，而不是等车自己挤开。',
     '落地句：规划用 ECBS，执行用滑动窗口 + DAG 预约表。',
@@ -374,4 +782,792 @@ export const conflictNotes = [
     name: '边冲突 Edge conflict',
     detail: 'i 与 j 在时刻 t→t+1 对向穿越同一条边（互换位置）。约束示例：禁止某车在该时刻走该边。',
   },
+]
+
+/* ------------------------------------------------------------------ *
+ * ROS 1 / ROS 2：落地时绕不开的中间件差异
+ * ------------------------------------------------------------------ */
+
+export const rosSplit = {
+  title: 'ROS 1 / ROS 2 的差异',
+  lead: '一句话：ROS 1 是「一个 master + 自研 TCP/UDP 协议 + catkin」，ROS 2 是「DDS 去中心化发现 + QoS + ament/colcon + 生命周期节点」。差别不在外壳，在通信模型——通信模型决定了多机怎么通、实时性下限在哪、丢了消息要不要补。',
+  oneLiners: [
+    {
+      tag: 'ROS 1 · Noetic',
+      body: 'roscore 统一注册，节点先连 master 再互连；主题只有 queue_size 和 latch。',
+    },
+    {
+      tag: 'ROS 2 · Humble / Jazzy',
+      body: 'DDS/RTPS 自动发现，没有中心节点；QoS 决定连不连得上、丢不丢、要不要补发。',
+    },
+  ],
+}
+
+/** 维度对照：同一件事在两边怎么做的，以及为什么重要 */
+export const rosCompareRows = [
+  {
+    dim: '通信中间件',
+    ros1: 'TCPROS / UDPROS：自定义协议跑在 socket 上，序列化格式自研',
+    ros2: 'DDS（RTPS）实现，Fast DDS / Cyclone DDS 可替换（rmw 抽象层）',
+    why: '决定 QoS、发现方式、实时性上限；换 DDS 实现不用改业务代码',
+  },
+  {
+    dim: '节点发现',
+    ros1: 'master 注册（XML-RPC）；master 挂了新节点进不来，已建的连接还活着',
+    ros2: 'DDS 自动发现（默认多播），可换 discovery server / 静态 peers；ROS_DOMAIN_ID 隔离',
+    why: '多机不用再手工配 ROS_MASTER_URI，也没有「中心机」这个单点',
+  },
+  {
+    dim: 'QoS / 可靠性',
+    ros1: '只有 queue_size；latch=true 保留最后一帧',
+    ros2: 'reliability、durability、history+depth、deadline、liveliness、ownership 可配',
+    why: '传感器用 BEST_EFFORT 省带宽，指令用 RELIABLE 保送达；不匹配会「看得到 topic、收不到数据」',
+  },
+  {
+    dim: '通信原语',
+    ros1: 'topic / service / actionlib（action 是独立库）',
+    ros2: 'topic / service / action 都是原生接口，action 自带反馈与取消',
+    why: '导航、搬运是长任务，必须用 action；用 service 等于把调用方卡死',
+  },
+  {
+    dim: '构建系统',
+    ros1: 'catkin（catkin_make / catkin build），package.xml format 1~2',
+    ros2: 'ament_cmake / ament_python + colcon，package.xml format 3',
+    why: '两套不能混用；要共存的过渡方案是 ros1_bridge，不是同一个工作空间',
+  },
+  {
+    dim: '语言与 API',
+    ros1: 'roscpp / rospy（Melodic 及更早是 Python 2，Noetic 才转 Python 3）',
+    ros2: 'rclcpp（C++14/17）、rclpy（Python 3），底下统一走 rcl',
+    why: '老代码不能直接编译：NodeHandle → Node，ros::spin → executor',
+  },
+  {
+    dim: '参数',
+    ros1: 'master 上的全局 Parameter Server，谁都能读',
+    ros2: '每个节点自带参数：declare_parameter + YAML，支持参数回调与事件',
+    why: '参数属于节点不是全局字典；多机不会自动共享一份配置',
+  },
+  {
+    dim: '时间与时钟',
+    ros1: '/clock + use_sim_time，ros::Time::now()',
+    ros2: '同样 use_sim_time，但要注入 rclcpp::Clock(RCL_ROS_TIME)',
+    why: '仿真回放里 timer 按墙上时间跑飞，基本都是这一步漏了',
+  },
+  {
+    dim: '生命周期',
+    ros1: '没有标准，靠 bond 判活',
+    ros2: '受管节点 lifecycle：unconfigured → inactive → active → finalized',
+    why: 'Nav2 全靠它「先配置再激活」，规划器能热切换不用重启进程',
+  },
+  {
+    dim: '进程内零拷贝',
+    ros1: 'nodelet（同一个 manager 进程内）',
+    ros2: 'component + intra-process 通信（借出消息 loaned message）',
+    why: '点云、图像这类大消息，拷贝一次就是几毫秒',
+  },
+  {
+    dim: '录制回放',
+    ros1: 'rosbag（.bag，BAG v2）',
+    ros2: 'rosbag2（默认 SQLite3，可换 MCAP 等存储插件）',
+    why: '离线复现、回归测试的数据底座',
+  },
+  {
+    dim: '安全',
+    ros1: 'SROS1（实验性质）',
+    ros2: 'SROS2：DDS-Security 做身份认证、加密、访问控制（enclave）',
+    why: '园区、车规场景的安全合规要求',
+  },
+  {
+    dim: '平台',
+    ros1: '基本只在 Ubuntu 上跑',
+    ros2: 'Linux / Windows / macOS；MCU 上走 micro-ROS',
+    why: '上位机、车端异构硬件能放进同一套通信模型',
+  },
+  {
+    dim: '维护状态',
+    ros1: 'Noetic 是最后一版，2025-05 已 EOL',
+    ros2: 'LTS 滚动：Humble 支持到 2027-05，Jazzy 到 2029-05',
+    why: '新项目没有理由再从 ROS 1 起步',
+  },
+]
+
+/** 六个必须能讲清楚的点 */
+export const rosKeyPoints = [
+  {
+    title: 'QoS 是 ROS 2 的第一道坎',
+    body: '记三对就够：reliability（RELIABLE / BEST_EFFORT）、durability（VOLATILE / TRANSIENT_LOCAL）、history + depth（KEEP_LAST / KEEP_ALL）。激光雷达、图像用 BEST_EFFORT 省带宽，控制指令必须 RELIABLE；「最后一帧」用 TRANSIENT_LOCAL + depth 1 顶上 ROS 1 的 latch。',
+    hint: 'ros2 topic info -v 看两端 QoS 是否匹配',
+  },
+  {
+    title: '发现机制变了，排障思路也要换',
+    body: 'ROS 1 查 ROS_MASTER_URI / ROS_IP；ROS 2 没有 master，多机不通先查三件事：ROS_DOMAIN_ID 是否一致、多播有没有被交换机或防火墙挡掉、Docker 是不是 bridge 网络（要 host 网络或 discovery server）。',
+    hint: 'ros2 node list / ros2 topic list 看不到对方，先怀疑发现',
+  },
+  {
+    title: '执行器与回调组决定并发',
+    body: 'ROS 1 靠 AsyncSpinner 加一个全局回调队列，粒度很粗。ROS 2 分单线程、多线程、静态单线程执行器，回调组再分 mutually exclusive 与 reentrant：同一个 mutually exclusive 组里的回调不会并发，想并行就要显式拆组。',
+    hint: 'rclcpp::executors::MultiThreadedExecutor',
+  },
+  {
+    title: '生命周期节点撑起 Nav2',
+    body: 'unconfigured → inactive → active → finalized 四态，每步有转换回调（on_configure / on_activate…）。Nav2 的 planner、controller、behavior 全是 lifecycle 节点，规划器可以按插件热切换而不重启进程——这正是「执行层可替换」的工程落点。',
+    hint: 'nav2_core::GlobalPlanner 插件接口',
+  },
+  {
+    title: '时间与仿真：时钟要显式给',
+    body: 'use_sim_time 是参数不是魔法：节点默认走系统时钟，仿真/回放时必须让 node 用 RCL_ROS_TIME 的 Clock，定时器才会跟着 /clock 走。手写 std::chrono 计时在仿真里一定对不上。',
+    hint: 'node->now() / create_wall_timer 的区别',
+  },
+  {
+    title: '和 MAPF 的接口怎么接',
+    body: '规划结果用 nav_msgs/Path 或自定义 action 下发；高频状态走 topic（BEST_EFFORT），任务走 action（可取消、有反馈）。多车用 namespace 隔离话题、每台车独立 TF 前缀和 action server，ADG 的「按依赖只放一段」就落在 action 的接受/完成时机上。',
+    hint: 'NavigateToPose / FollowPath',
+  },
+]
+
+/** 迁移清单：从 ROS 1 搬到 ROS 2 改什么 */
+export const rosMigration = [
+  {
+    from: 'catkin_make / catkin build',
+    to: 'colcon build --symlink-install',
+    note: 'package.xml 升到 format 3，依赖换 ament_cmake / ament_python',
+  },
+  {
+    from: 'ros::NodeHandle',
+    to: 'rclcpp::Node（或 rclpy.node.Node）',
+    note: 'ros::spin() 换成 rclcpp::spin(node) 或显式 executor',
+  },
+  {
+    from: 'getParam / dynamic_reconfigure',
+    to: 'declare_parameter + get_parameter + 参数回调',
+    note: '参数属于节点，不再有全局 Parameter Server',
+  },
+  {
+    from: '.launch（XML）',
+    to: 'Python launch（也支持 XML / YAML）',
+    note: '条件、事件、ComposableNodeContainer 都在 launch 里编排',
+  },
+  {
+    from: 'ros::Time::now()',
+    to: 'node->now() + 显式时钟',
+    note: '仿真里记得把 use_sim_time 打开，timer 才会跟 /clock',
+  },
+  {
+    from: 'move_base',
+    to: 'Nav2（行为树 + lifecycle + 插件）',
+    note: '恢复行为、规划器、控制器都变成可插拔的 lifecycle 节点',
+  },
+  {
+    from: 'rosbag',
+    to: 'ros2 bag（rosbag2）',
+    note: '存储可插拔，默认 SQLite3，大批量换 MCAP',
+  },
+  {
+    from: 'ROS 1 与 ROS 2 混跑',
+    to: 'ros1_bridge',
+    note: '只桥 topic / service，action 和参数要自己适配',
+  },
+]
+
+/** 容易踩的坑 */
+export const rosPitfalls = [
+  '以为 ROS 2 只是「ROS 1 + DDS」：API、构建、launch、参数全换了，老包基本要重写。',
+  'topic 列得出来却收不到数据：QoS 不兼容（BEST_EFFORT 发布 + RELIABLE 订阅），换一边就行。',
+  '多机互相看不见：domain id 不一致、多播被禁、Docker 用了 bridge 网络，三选一。',
+  '同名节点不再报错：ROS 1 的 master 会拒绝重名，ROS 2 只告警，调试时容易连错进程。',
+  '用 service 做长任务：导航、搬运必须 action，要不调用方一直阻塞到超时。',
+  '以为设了 use_sim_time 就万事大吉：节点上的 Clock 没换成 RCL_ROS_TIME，定时器照样跑飞。',
+]
+
+export const rosTalk = [
+  'ROS 1 是 master 中心 + 自研 TCPROS，ROS 2 换成 DDS 去中心化 + QoS；前者怕 master 挂，后者怕 QoS 不匹配。',
+  '落地先看三件事：QoS 配不配、多机 domain 与发现通不通、时间和时钟接没接对。',
+  '迁移不是换壳：catkin→colcon、NodeHandle→Node、launch XML→Python、move_base→Nav2，action 从 actionlib 换原生。',
+]
+
+/* ------------------------------------------------------------------ *
+ * 系统设计：从跑通一台车，到现场能跑一年
+ * ------------------------------------------------------------------ */
+
+export const sysIntro = {
+  title: '系统设计：跑通一台车，不等于现场能跑一年',
+  lead: '规划内核只解决「怎么走」，系统设计解决「怎么在现场一直走」。仿真把风险前移到报价之前，可视化把状态讲清楚，日志与回放把责任讲清楚，KPI 把优化讲清楚，架构把复制讲清楚。顺序就是项目生命周期：售前验证 → 上线运行 → 异常排障 → 指标迭代 → 复制新客户，最后一个客户又回到第一步。',
+  /** 一条闭环：顺序就是讲述顺序 */
+  loop: [
+    { step: '01', name: '仿真验证', when: '售前 / 立项', out: '车数 · 节拍 · 通道' },
+    { step: '02', name: '可视化运行', when: '上线调试', out: '看得见 · 改得动' },
+    { step: '03', name: '告警与回放', when: '异常发生', out: '定责 · 定位根因' },
+    { step: '04', name: 'KPI 迭代', when: '每周复盘', out: '指标 → 具体改哪里' },
+    { step: '05', name: '架构复制', when: '下一个客户', out: '内核零改动' },
+  ],
+  loopNote: '注意这条线是闭环不是直线：新客户接入后，仿真用的基准流量就来自上一个现场录下来的真实场景。',
+}
+
+/** 五个模块共用一条事件流，所以第一步是定事件模型 */
+export const sysFlow = {
+  title: '先定事件模型，再谈五个模块',
+  lead: '这五件事看起来分散，其实是同一条数据流的四个消费者。事件模型定下来之后，界面、报表、回放都只是投影；事件模型没定，做多少界面都要返工。',
+  chain: [
+    {
+      tag: '产生',
+      text: '任务下发、派单决策、路径规划结果、执行反馈、设备告警 —— 每条都写成不可变事件，带 trace_id 与单调时钟。',
+    },
+    {
+      tag: '落盘 + 广播',
+      text: '统一 schema 后落时序库与对象存储，再从总线广播；写入与消费解耦，界面卡了不影响调度。',
+    },
+    {
+      tag: '消费',
+      text: '可视化做状态投影、规则引擎做告警、聚合任务算 KPI、录制任务存场景快照 —— 四路各自订阅，互不阻塞。',
+    },
+  ],
+  why: '一条 trace_id 从 WMS 任务号贯穿到机器人完成，排障时只凭一个号就能把「谁派的、为什么这么绕、哪一步卡住」全捞出来。',
+}
+
+export type SysStage = {
+  id: string
+  stage: string
+  title: string
+  goal: string
+  pain: string
+  body: string[]
+  deliver: string
+  hook: string
+}
+
+export const sysStages: SysStage[] = [
+  {
+    id: 'sim',
+    stage: '阶段一 · 进场之前',
+    title: '仿真：把风险挪到签合同之前',
+    goal: '一台真车都没有的时候，就要能回答「要几台车、通道够不够、峰值节拍达不达标」。',
+    pain: '靠经验拍数字，签完合同才发现通道会堵死；现场改土建、加车、返工，代价是工期和验收款。',
+    body: [
+      '按现场 CAD 出 1:1 地图（站点、货架、充电位、单通道段），用真实任务分布与到达率驱动，而不是随机撒点。',
+      '把同一套规划器与交通规则搬进仿真：仿真里跑得通，现场才有意义；另写一套简化逻辑，结论不可迁移。',
+      '算三张表：峰值并发车数、单通道段每小时通过能力、充电位最大排队等待；不够就改拓扑或加会让区。',
+      '算法迭代时拿历史流量做 A/B：新旧策略跑同一批任务，比 P95 完成时长与冲突率，而不是挑一条好看的路径。',
+    ],
+    deliver: '车数/节拍测算表 + 瓶颈路段清单 + 新策略 A/B 报告',
+    hook: '同一份场景描述（地图 + 任务流）既是仿真输入，也是回放输入 —— 一套数据两用。',
+  },
+  {
+    id: 'view',
+    stage: '阶段二 · 上线运行',
+    title: '可视化：一眼看懂，还能直接动手',
+    goal: '正常时看到所有车的位置、任务与进度；异常时看到冲突点与故障点；处置时在图上就能改。',
+    pain: '只给日志和表格，运维要在脑子里重建现场；出事先打电话问「车停哪了」，排障按小时算。',
+    body: [
+      '分层渲染：底图（地图与站点）→ 实时层（车、载货、电量）→ 任务层（任务链、目标点）→ 事件层（冲突、超时、告警），每层可单独开关。',
+      '冲突不弹窗：直接在发生冲突的边或格上高亮，标出「谁等谁、等到什么时候」；单通道会让区与普通路段用不同颜色。',
+      '画布上直接下发：重指派、改目标、暂停恢复、绕行、强制释放预约；每个操作走同一条指令通道，全部留审计记录。',
+      '界面只消费事件流做投影，不轮询后端：刷新不掉状态，多端看到的是同一份真相。',
+    ],
+    deliver: '验收标准：从告警发生到处置完成全在界面内闭环，不用切终端',
+    hook: '冲突高亮与内核判定同源：前端只读投影时空 A* 的预约表，不自己算一套。',
+  },
+  {
+    id: 'replay',
+    stage: '阶段三 · 异常发生',
+    title: '告警 · 日志 · 回放：事后能把话说清楚',
+    goal: '堵死、卡死、丢任务，十分钟内定位根因，不用去现场蹲点复现。',
+    pain: '实时界面说不清前因后果；日志散在各台机器上、时间戳对不齐，复盘全靠回忆和互相甩锅。',
+    body: [
+      '一个 trace_id 贯穿：WMS 任务号 → 调度决策 → 派单结果 → 机器人执行 → 完成或超时，任一环节都能顺着号捞全链路。',
+      '日志分三类：事件日志（离散事实）、决策日志（为什么派给它、为什么绕这一步）、度量日志（周期采样）。排障靠前两类，看趋势靠第三类。',
+      '告警分级并收敛：P0 停机（通信中断、死锁、安全触发）、P1 降级（超时、反复重规划）、P2 提示（低电、绕行）；同类去重抑制，别让一次网络抖动刷屏。',
+      '回放 = 场景快照 + 事件流 + 时间轴：能 1:1 重现任一时刻的车辆位置、任务状态与当时的规划输入，支持倍速与单步。',
+    ],
+    deliver: '验收标准：任取一条历史工单，只凭 trace_id 复现全过程并指出根因',
+    hook: '录下来的场景直接进仿真，成为下一轮算法迭代的基准流量 —— 排障的副产品是测试用例。',
+  },
+  {
+    id: 'kpi',
+    stage: '阶段四 · 每周复盘',
+    title: 'KPI：用数字决定下一版改哪里',
+    goal: '把「感觉变快了」换成「P95 降了 12%、空驶率降了 5 个点」，并指向具体参数。',
+    pain: '靠主观调参，改完不知道有没有变好；只盯吞吐一个数，掩盖了少数车替全部车背锅。',
+    body: [
+      '四个必看：吞吐量、设备利用率、冲突消解成功率、任务完成时长（P50 与 P95，别只看均值）。',
+      '两个必拆：空驶率（死头行程占比）暴露派单策略，重规划率暴露地图与交通规则。',
+      '每个指标都要绑一个动作：指标不动或变差时，能直接指向「调启发权重 / 改预约窗口 / 加会让区 / 换分配算法」，而不是再上线试一次。',
+      '按班次、区域、车型分桶看：整体正常但某个区 P95 偏高，说明瓶颈在拓扑，不在算法。',
+    ],
+    deliver: '周报固定四张趋势图 + 一句「本周改了什么、指标动了多少」的结论',
+    hook: '闭环：指标异常 → 捞 trace → 回放定位 → 改策略 → 仿真 A/B → 灰度上线 → 再看指标。',
+  },
+  {
+    id: 'arch',
+    stage: '阶段五 · 下一个客户',
+    title: '架构：内核不动，客户和品牌随便换',
+    goal: '客户的 WMS/MES 千差万别、机器人品牌混跑，新项目交付压到周级而不是月级。',
+    pain: '每接一个客户就 fork 一版代码、往内核里加 if，最后没人敢升级；换一个品牌就要重写一遍接入。',
+    body: [
+      '五层切干净：设备接入（品牌适配器）→ 流程编排（低代码）→ 调度内核（稳定，少改）→ 执行与监控 → 数据层（日志、指标、场景共用）。',
+      '差异全部往外推：品牌差异进协议转换层、客户非标流程进 DAG 编排、上层系统只经对接层；内核只认统一的设备模型与任务模型。',
+      '接口按标准做：任务下发/取消/改优先级、库位变更、状态与告警订阅，全部幂等 + 可重试 + 明确错误码，方向对齐 2026 年《工业移动机器人调度系统底层数据接口要求》。',
+    ],
+    deliver: '验收标准：接一个新客户只写适配器与流程配置，调度内核零改动',
+    hook: 'ADG「按依赖只放一段」就是内核与执行层之间的契约，架构上属于最不该频繁改的那一层。',
+  },
+]
+
+/** 第五段展开：挡在内核与外部世界之间的三层，谁漏了改动都会渗进算法 */
+export const sysLayerIntro = {
+  title: '架构落地：三层挡在内核外面',
+  lead: '「内核零改动」不是靠克制，是靠三层物理隔离：协议差异在 A 层终止，业务逻辑在 B 层止步，流程变化在 C 层被配置消化。任何一层漏了，需求就会顺着缝渗进调度算法，最后变成一堆 if。',
+  note: '注意和阶段二那张图的区别：阶段二是运行态看板（看 + 改），这里 C 层是流程定义（搭 + 配），两者共用同一条事件流的两端。',
+}
+
+export type SysLayer = {
+  id: string
+  no: string
+  title: string
+  oneLiner: string
+  points: string[]
+  guard: string
+  metric: string
+  case?: string
+}
+
+export const sysLayers: SysLayer[] = [
+  {
+    id: 'protocol',
+    no: 'A',
+    title: '协议转换层：协议碎片止步于此',
+    oneLiner:
+      '北向只有一套设备模型（任务 / 状态 / 位姿 / 能力），南向是一个个可插拔适配器；内核不认型号，只认 capability。',
+    points: [
+      'AGV / AMR 以 VDA5050 作统一中间层：订单下发、即时动作、状态与位姿上报都走标准主题，厂商私有协议在适配器里做双向翻译。',
+      'PLC 与非标设备（Modbus TCP、S7、OPC UA、MQTT）封装成「虚拟设备」对象，对外只暴露占用 / 释放 / 状态上报三个动作，调度层看不到寄存器地址。',
+      '适配器插件化：一个品牌一个包，注册进设备工厂；热加载或重启只影响该品牌，不牵动其他车型在跑的任务。',
+      '协议差异必须收敛到数据模型：坐标单位、角度约定、速度语义、错误码这四件事不对齐，就会出现「通了但走歪了」——比不通更难查。',
+    ],
+    guard: '新增一个品牌只许改适配器。内核里一旦出现「按品牌分支」的代码，这层就算破了。',
+    metric: '验收：接一个新品牌 2 周内上线，内核零改动；能力差异用 capability 表达，不用型号判断。',
+    case: '公开资料口径：SYNAOS 用 VDA5050 接入 80+ 家厂商设备，大众商用车 125 台双品牌 AGV 混跑；多厂商集成周期普遍从 3~6 个月压到 2~4 周。',
+  },
+  {
+    id: 'biz',
+    no: 'B',
+    title: '外部系统对接层：业务管业务，调度管执行',
+    oneLiner:
+      'MES / WMS 只对调度接口说话，绝不直连设备；两者之间流动的是任务与结果，不是指令与坐标。',
+    points: [
+      '禁止越级：上层系统不能直接下发指令给底层设备，也不能直接改设备状态——越级是数据混乱与责任不清的起点。',
+      '站点编码双向映射：业务工位编码 ↔ 地图物理点位 ID，映射表由调度侧唯一维护、带版本、变更留痕，联调里最耗时的「编码对不上」在这个表上终结。',
+      '通道按场景选，不搞一刀切：业务指令走 RESTful JSON（同步、可调试、错误码明确），高频心跳与状态走 MQTT（发布订阅，避免 HTTP 轮询打爆），老系统没有 API 才用中间表兜底。',
+      '数据单向回流：只向上回传任务结果与关键节点状态；AGV 实时坐标、电量这类高频数据留在调度侧与时序库，不写进业务库。',
+    ],
+    guard: '业务库不是监控库。往 MES 里写秒级坐标，短期能跑，长期一定拖垮人家的核心库。',
+    metric: '验收：联调只对映射表与错误码，不对 SQL；接口全部幂等，重发一次不会多出一趟搬运。',
+  },
+  {
+    id: 'dag',
+    no: 'C',
+    title: '可视化 DAG 编排：把流程从代码里搬出来',
+    oneLiner:
+      '所有参与协同的对象都是可拖拽节点，串行 / 并行 / 分支 / 回退 / 超时重试都靠连线与配置完成，客户加一步不用发版。',
+    points: [
+      '节点即对象：AGV、滚筒线、提升机、立库、电梯、自动门、PDA、物理按钮，统一抽象成「有输入、有输出、有状态」的节点。',
+      '触发方式覆盖现场：PDA 扫码、物理按钮、WMS/MES 下发、传感器信号都能起流程；一条任务可自动串成「按钮 → 取货 → 滚筒输送 → 提升机跨层 → 立库入库」。',
+      '每个节点独立配超时、重试次数与降级分支：某台设备故障时走预设旁路，整条任务不跟着卡死——这是非标现场能不能活下去的关键。',
+      '运行态把节点状态投影回同一张图（等待 / 执行 / 完成 / 异常），排障看到的是流程，不是一堆日志时间戳。',
+    ],
+    guard: '编排只描述「谁在什么条件下做什么」，不承载调度算法。路径怎么算、谁先走，仍归内核；否则逻辑又漏回配置里。',
+    metric: '验收：客户新增一个非标流程，半天配置上线，不发版、不改内核。',
+  },
+]
+
+/** 通道怎么选：不同流量特征用不同承载 */
+export const sysChannels = [
+  {
+    scene: '业务指令下发（下单 / 取消 / 改优先级）',
+    way: 'RESTful JSON',
+    why: '同步、可调试、错误码明确，便于联调与事后重放',
+  },
+  {
+    scene: '高频心跳与状态上报',
+    way: 'MQTT 发布订阅',
+    why: '省连接、天然解耦，避免 HTTP 轮询把接口压垮',
+  },
+  {
+    scene: '老系统没有 API 能力',
+    way: '数据库中间表',
+    why: '最后手段：控制轮询频率、读写分离，避免锁表',
+  },
+  {
+    scene: 'AGV / AMR 接入',
+    way: 'VDA5050',
+    why: '厂商中立的订单与状态模型，多品牌混跑的事实标准',
+  },
+  {
+    scene: 'PLC 与非标设备',
+    way: 'Modbus TCP · S7 · OPC UA',
+    why: '封装成虚拟设备，只暴露占用 / 释放 / 状态三个动作',
+  },
+]
+
+/** 四条不能破的边界 */
+export const sysRules = [
+  '上层不越级：业务系统只对调度接口说话，不碰设备，也不改设备状态。',
+  '编码唯一源：站点映射表由调度侧维护，带版本、可回滚，变更必须留痕。',
+  '数据不回流业务库：坐标、电量这类高频数据留在调度侧，只回传结果与关键节点。',
+  '内核不认品牌：能力用 capability 描述，型号只出现在适配器里。',
+]
+
+/** 指标 → 该动哪里，这张表是「数据驱动」和「拍脑袋」的分界线 */
+export const sysKpi = [
+  {
+    name: '吞吐量',
+    def: '每小时完成任务数，按峰值小时看，不看日均',
+    signal: '加车也不涨',
+    action: '瓶颈在通道或流程，不在车数：先查单通道通过能力与工位排队，再谈扩容',
+  },
+  {
+    name: '设备利用率',
+    def: '有效作业时间 / 在岗时间',
+    signal: '长期高于 85% 而吞吐横盘',
+    action: '已饱和，加车只是增加拥堵：错峰、任务聚簇、改拓扑',
+  },
+  {
+    name: '冲突消解成功率',
+    def: '一次规划通过的任务数 / 总规划次数',
+    signal: '低于 90%，重规划率同步升高',
+    action: '预约粒度太粗或启发太弱：换 ECBS 权重、缩规划窗口、加密会让区',
+  },
+  {
+    name: '完成时长 P50 / P95',
+    def: '任务下发到完成，含等待与排队',
+    signal: 'P95 远高于 P50（长尾）',
+    action: '少数死锁点拖累全局：看回放定位路口，改让行规则而不是整体调参',
+  },
+  {
+    name: '空驶率',
+    def: '空载行驶里程 / 总里程',
+    signal: '高于 30%',
+    action: '派单只看当前最近：换成拍卖并加 lookahead，或用匈牙利做批量匹配',
+  },
+  {
+    name: '重规划率',
+    def: '执行中重规划次数 / 任务数',
+    signal: '单通道段明显偏高',
+    action: '预约窗口太短或让行太保守：加长预约、提前发布会让点',
+  },
+  {
+    name: '超时与人工干预',
+    def: '超 SLA 任务数、需人工介入次数',
+    signal: '任何非零都要有归因',
+    action: '每条都要能落到 trace + 回放；归不了因说明日志缺字段',
+  },
+  {
+    name: '恢复时长 MTTR',
+    def: '从告警产生到恢复运行',
+    signal: '超过 10 分钟',
+    action: '定位与处置链路有断点：补界面直接下发、补告警收敛',
+  },
+]
+
+export const sysPitfalls = [
+  '把可视化做成大屏展示：能看不能改，异常时还是靠电话指挥现场。',
+  '日志只记成功路径：排障最需要的恰恰是「为什么没派给它」「为什么多绕了一步」。',
+  '回放只录车辆位置：没有当时的任务与规划输入，等于只录了结果、没录原因。',
+  '指标只看均值：均值掩盖长尾，P95 才是客户真正体感的部分。',
+  '为每个客户 fork 一版内核：短期交付快，长期没人敢升级、没人敢修 bug。',
+  '接口不做幂等：网络抖动重发一次，现场就多出一趟搬运。',
+  '仿真用随机任务流：结论只在随机分布下成立，现场一到峰值就崩。',
+  '告警不收敛：一次网络抖动刷出几百条，运维的第一反应是关掉告警。',
+]
+
+export const sysTalk = [
+  '规划内核只解决「怎么走」，系统设计解决「怎么在现场一直走」：仿真把风险前移，可视化把状态说清，回放把责任说清，KPI 把优化说清，架构把复制说清。',
+  '这五件事共用一条事件流和一个 trace_id，所以第一步不是做界面，而是把事件模型定下来。',
+  '指标必须能反推动作：利用率高但吞吐不涨说明饱和，加车没用；P95 远高于 P50 说明是少数死锁点，要看回放而不是全局调参。',
+  '架构的目标是内核零改动接新客户：品牌差异进适配器，非标流程进流程引擎，对外接口做幂等和错误码。',
+]
+
+/* ------------------------------------------------------------------ *
+ * VDA 5050：调度与车之间的通信契约
+ * ------------------------------------------------------------------ */
+
+export const vdaIntro = {
+  title: 'VDA 5050：调度与车之间的那份契约',
+  lead: 'VDA 5050 是 VDA 与 VDMA 联合发布的 AGV/AMR 与主控（调度系统）之间的通信接口标准：MQTT 传输、JSON 消息、按「厂商 + 序列号」寻址。它只规定话怎么说，不规定路怎么走、谁先走——这条分界线是理解它的关键。',
+  stats: [
+    { k: '3.0.0', v: '当前版本，2026-03 正式发布' },
+    { k: '8', v: '主题：5 必选 + 3 可选' },
+    { k: '1', v: '核心机制：base / horizon' },
+  ],
+}
+
+/** 它解决什么、不解决什么：这条边界比字段细节更重要 */
+export const vdaScope = {
+  does: [
+    '统一消息结构：订单、状态、即时动作、连接、能力清单',
+    '统一寻址：按厂商 + 序列号精确定位到某一台车',
+    '统一语义：orderUpdateId 增量改单，released 控制放行范围',
+    '统一协商：factsheet 声明支持的可选字段、动作与物理参数',
+  ],
+  doesNot: [
+    '不做路径规划：节点与边由主控算好再下发',
+    '不做交通管制：路口让行、单通道会车、死锁解除都不管',
+    '不管功能安全：不定义安全等级，急停与避障仍在车端',
+    '不管外设与上层：电梯、滚筒、WMS/MES 接口都不在范围内',
+  ],
+  note: '一句话：它让不同厂商的车听懂同一句话，但不让多台车自己商量怎么错车。',
+}
+
+/** 八个主题，五个必选三个可选 */
+export const vdaTopics = [
+  {
+    name: 'order',
+    dir: '主控 → 车',
+    must: '必选',
+    use: '下发或更新订单：节点 + 边 + 挂在节点/边上的动作',
+  },
+  {
+    name: 'instantActions',
+    dir: '主控 → 车',
+    must: '必选',
+    use: '订单之外的立即动作：取消、暂停、恢复、初始化定位',
+  },
+  {
+    name: 'state',
+    dir: '车 → 主控',
+    must: '必选',
+    use: '位姿、订单进度、动作状态、电量、错误列表',
+  },
+  {
+    name: 'connection',
+    dir: 'Broker / 车 → 主控',
+    must: '必选',
+    use: '在线 / 离线 / 断链，靠 MQTT 遗嘱消息播报',
+  },
+  {
+    name: 'factsheet',
+    dir: '车 → 主控',
+    must: '必选',
+    use: '能力清单：支持的字段与动作、尺寸载重、定位方式',
+  },
+  {
+    name: 'visualization',
+    dir: '车 → 可视化端',
+    must: '可选',
+    use: '高频位姿与规划路径，只给渲染用，不用于控制判断',
+  },
+  {
+    name: 'zoneSet',
+    dir: '主控 → 车',
+    must: '可选 · 3.0',
+    use: '区域规则：禁行、限速、单向、需主控授权',
+  },
+  {
+    name: 'responses',
+    dir: '主控 → 车',
+    must: '可选 · 3.0',
+    use: '对车端主动请求的应答，不再挤在状态里',
+  },
+]
+
+export const vdaTopicNote = {
+  pattern: 'vda5050/v3/KIT/0001/order',
+  patternNote:
+    '主题层级是「接口名 / 大版本 / 厂商 / 序列号 / 主题」。2.x 现场常见 uagv/v2/... 的写法，3.0 官方示例用 vda5050/v3/...；大版本进主题意味着 v1 与 v2 不互通，minor 版本才向后兼容。',
+  qos: '反直觉的一点：order、instantActions、state、factsheet 用的都是 QoS 0（尽力而为），只有 connection 用 QoS 1。可靠性不靠重传堆出来，而是靠 orderUpdateId 与全量状态收敛。',
+}
+
+/** 订单解剖：节点、边、序列、放行标记 */
+export const vdaOrder = {
+  lead: '一个订单不是「去 B 点」，而是一张有向图：节点是必须到达的点位，边是两点之间的走法，动作挂在节点或边上，sequenceId 把整张图压成一条严格递增的序列。',
+  elements: [
+    {
+      name: 'orderId / orderUpdateId',
+      why: '订单身份 + 版本号。改单必须同 orderId、updateId 递增；车靠这两个字段判断「这是新单还是对当前单的扩展」。',
+    },
+    {
+      name: 'nodes[]',
+      why: '点位：nodeId、sequenceId、released、nodePosition（mapId + x / y / theta + 允许偏差）、actions[]。',
+    },
+    {
+      name: 'edges[]',
+      why: '走法：edgeId、sequenceId、released、起止节点、限速与朝向约束、actions[]。节点与边必须交替出现。',
+    },
+    {
+      name: 'sequenceId',
+      why: '节点与边共用一条递增序列（惯例节点偶数、边奇数）。车据此知道自己走在整条路线的哪一步，也用它校验订单是否连续。',
+    },
+    {
+      name: 'released',
+      why: 'true = base，现在就能走；false = horizon，看得见但一步都不能走。协议层的红绿灯。',
+    },
+    {
+      name: 'actions[]',
+      why: 'actionType + actionId + blockingType + 参数。同一个 actionId 重发必须幂等，不能执行两次。',
+    },
+  ],
+  baseHorizon: [
+    {
+      tag: 'base',
+      text: 'released=true 的前缀。主控只放行眼前这一段，车走到最后一个释放节点就必须停住，等下一次更新。',
+    },
+    {
+      tag: 'horizon',
+      text: 'released=false 的后续。车可以据此平滑规划、提前减速，但绝不能越过 base 边界半步。',
+    },
+  ],
+  why: '这个设计把交通管制留在主控：单通道谁先过、路口此刻能不能进，全由主控决定何时把 horizon 挪进 base。车端不需要理解全局，也就不可能自作主张去抢道。',
+}
+
+/** 订单更新的四条硬规则，联调最常踩在这里 */
+export const vdaUpdate = [
+  {
+    step: '扩展订单',
+    text: '同一个 orderId，orderUpdateId + 1，把后续 horizon 标成 released，再补一段新的 horizon 上去。',
+  },
+  {
+    step: '衔接点必须重发',
+    text: '旧 base 的最后一个节点要在更新里原样再出现一次，连动作、容差这些元数据都不能变，否则车接不上新旧两段。',
+  },
+  {
+    step: '已释放段不可改',
+    text: '某个 sequenceId 一旦释放，就不能在后续更新里改内容或删掉；能改的只有还没放行的 horizon。想改道，要选在还没放行的位置改。',
+  },
+  {
+    step: '拒单是正常事件',
+    text: '格式错、动作不支持、参数不支持，车都会拒单并回错误码，主控改完重发即可。车绝不会执行半张订单。',
+  },
+]
+
+/** 车怎么回话 */
+export const vdaState = {
+  lead: 'state 是车的唯一自述：主控不靠猜、不靠定时器，只靠这份周期上报（关键变化立即上报）重建现场。',
+  fields: [
+    {
+      name: 'orderId / orderUpdateId / lastNodeId / lastNodeSequenceId',
+      why: '我在执行哪张单、走到了哪一步',
+    },
+    { name: 'nodeStates[] / edgeStates[]', why: '剩余节点与边，仍带 released 标记；空了就是这段走完' },
+    { name: 'actionStates[]', why: '每个动作的状态：等待 / 初始化 / 执行中 / 完成 / 失败' },
+    { name: 'agvPosition / velocity', why: '位姿与速度；坐标用 mapId 引用地图，单位米、角度弧度' },
+    { name: 'batteryState', why: '电量、是否充电中、电压电流' },
+    { name: 'errors[] / information[]', why: '错误码 + 级别 + 引用对象；information 只是提示，不算故障' },
+    { name: 'driving / paused / operatingMode / safetyState', why: '在不在动、是否暂停、当前模式、安全状态' },
+    { name: 'newBaseRequest', why: '我快到 base 末尾了，请尽快扩展——车端主动要路的拉信号' },
+  ],
+  note: '一个容易判错的点：车到达后 orderId 不会清空。所以「空闲」不是没有 orderId，而是 orderId 在、nodeStates 为空。只判 orderId 会把一堆闲车当成还在跑。',
+}
+
+/** 三个必须记住的机制 */
+export const vdaMechanics = [
+  {
+    title: 'blockingType 决定动作和行驶怎么排队',
+    body: 'NONE 可以与行驶并行（开灯、播报、上报），SOFT 走完当前边再阻塞（顶升、放货），HARD 立即停下再做（开门、精准对接）。配错要么拖垮节拍，要么让车在错误的时机停在通道中间。',
+    hint: 'actionType + actionId + blockingType + actionParameters',
+  },
+  {
+    title: 'instantActions 走的是另一条通道',
+    body: '不挂在订单上、必须立刻生效的动作：cancelOrder、startPause、stopPause 是每台车必须实现的三个，另有初始化定位、关机等。每个动作带 actionId，重发必须幂等；执行结果仍从 state 的 actionStates 回读，不是同步返回。',
+    hint: '取消订单后记得清订单池，否则车已空载，主控还以为在跑',
+  },
+  {
+    title: '错误分级与连接状态不是一回事',
+    body: '错误带级别和引用对象（哪条边、哪个动作）。2.x 是 WARNING / FATAL，3.0 补了 URGENT 与 CRITICAL，让主控能区分「立刻停」和「先跑完这单再处理」。连接靠 MQTT 遗嘱消息播报，但 connection 只说明链路在不在，不说明车有没有卡住、跑偏——那些要看 state 里的错误、driving 与安全状态。',
+    hint: '把 connection 当健康检查，是运维最容易犯的错',
+  },
+]
+
+export const vdaFactsheet = {
+  lead: 'factsheet 是车的说明书，也是唯一的能力协商入口。不看它就直接下发可选字段，现场会收到一串「参数不支持」。',
+  points: [
+    'protocolFeatures 列出支持的可选字段与动作，没列出来的默认就是不支持。',
+    '规则是单向克制：主控只能发对方声明支持的字段；车收到不支持的参数必须报错拒绝，不允许静默忽略。',
+    '物理参数（尺寸、载重、最大举升高度、最小转弯半径、定位方式）直接决定订单能不能被接受——举升超过上限的取货动作会被拒。',
+    '厂商自定义动作也在这里声明，派单按能力走，而不是按型号写死一堆分支。',
+  ],
+}
+
+/** 3.0 相对 2.x 的变化 */
+export const vdaV3 = [
+  {
+    item: 'zoneSet 区域概念',
+    detail: '禁行区、限速区、单向区、需主控显式授权的区域。从「按点位放行」升级到「按区域规则放行」，是自由导航能混跑的前提。',
+  },
+  {
+    item: '支持自由导航',
+    detail: '不再假设车辆只走固定线路：订单可带规划路径与中间路径点，老 AGV 与新一代 AMR 能进同一套接口。',
+  },
+  {
+    item: '错误分级更细',
+    detail: '新增 URGENT 与 CRITICAL，主控能按紧急程度决定「立即停车」还是「跑完这单再修」。',
+  },
+  {
+    item: 'responses 独立主题',
+    detail: '车端可以主动提请求，主控用专用主题应答，不必再把这些内容塞进 state。',
+  },
+  {
+    item: '细节修订',
+    detail: '新增省电模式动作与电池电流字段，时间戳精度从 1/100 秒提到 1/1000 秒。',
+  },
+]
+
+export const vdaV3Note =
+  '现场现实：1.1 / 2.0 / 2.1 的车还在大量跑，且 VDA 已不再维护旧版。上项目先问三件事——支持到哪个大版本、支持哪些可选字段与动作、zone / 自由导航有没有实现，而不是只看宣传页上的「支持 VDA 5050」。'
+
+/** 和 MAPF 怎么接 */
+export const vdaMapf = [
+  {
+    step: '规划器出解',
+    text: 'CBS / ECBS / 时空 A* 给出每台车一条带时间的路径，冲突已在规划阶段消解。',
+  },
+  {
+    step: '压成订单图',
+    text: '关键点（工位、路口、会让区）变 nodes，段变 edges，取放货动作挂到对应节点。协议里没有时间维度，时间只用来决定下发顺序与放行时机。',
+  },
+  {
+    step: '按预约放行',
+    text: '只把未来几秒到十几秒的路段标 released=true，其余进 horizon。base / horizon 就是预约表在协议上的投影。',
+  },
+  {
+    step: '窗口前推 + 增量改单',
+    text: '窗口前进时发 orderUpdateId + 1，重发衔接节点、释放下一段。要改道就重新规划，并只能改还没放行的 horizon——这是协议给改道划的硬边界。',
+  },
+]
+
+export const vdaMapfNote =
+  '对应关系一句话：ADG 的「按依赖只放一段」是执行策略，VDA 5050 的 released 是这条策略在协议上的物理闸门。两者对不上，现场就会出现「算法说能走、车不敢走」或者「车冲过了预约点」。'
+
+export const vdaPitfalls = [
+  '把整条路径全标 released=true：车一路开到底，想改道只能取消重发，现场就停在半路。',
+  'orderUpdateId 忘了递增：车分不清新单与改单，行为依实现而异，联调时最难查。',
+  '更新时改了衔接节点的元数据（动作、容差）：已释放段不可变，车会直接拒单。',
+  '以为 QoS 越高越安全：规范里订单与状态用 QoS 0，靠 orderUpdateId 与全量状态收敛；只有 connection 用 QoS 1。',
+  '拿 state 做实时可视化：那是秒级进度，画面会一顿一顿，应该订阅 visualization。',
+  '把 connection 当健康检查：链路在线但车卡住、跑偏、报错，connection 一律显示正常。',
+  '不看 factsheet 就发可选字段：车拒单并报参数不支持，还以为是网络问题。',
+  '以为协议能防撞：交通管制、死锁解除、优先级全是主控的事，协议里一个字都没写。',
+]
+
+/** 最小可用实现清单：两端各做什么 */
+export const vdaMinimal = {
+  control: [
+    '订阅每台车的 state / connection / factsheet，建立车辆档案',
+    '按车维护 orderId 与 orderUpdateId，改单只递增不重置',
+    '规划结果压成 nodes / edges，只释放安全前缀',
+    '及时响应 newBaseRequest，扩展太晚车就停在通道里',
+    '立即动作走 instantActions，结果从 actionStates 回读并落日志',
+  ],
+  robot: [
+    '收到订单先校验格式与 sequenceId，再决定接受或拒绝',
+    '严格只走到最后一个 released 节点，边界外一步不走',
+    '周期上报 state，关键变化（节点到达、动作完成、报错）立即补报',
+    '实现 cancelOrder / startPause / stopPause 三个必备动作',
+    '断连时保留订单，继续执行到最后一个 released 节点',
+  ],
+}
+
+export const vdaTalk = [
+  'VDA 5050 是一份消息契约，不是交通管制：它规定订单、状态、动作怎么表达，谁先走仍由主控决定。',
+  '核心只有一对概念：released 为 true 的 base 可以走，false 的 horizon 只能看；改单靠同 orderId 加 orderUpdateId 递增，已释放段不可改。',
+  '它跑在 MQTT 上，按厂商与序列号寻址，8 个主题里 5 个必选；可选能力靠 factsheet 协商，不看就下发必然被拒。',
+  '和 MAPF 对接时，路径先由规划器算完，再把关键点压成节点、按预约表推进 released；协议本身不含时间与冲突消解。',
 ]

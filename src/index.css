@@ -6,7 +6,7 @@
   --font-mono: 'IBM Plex Mono', ui-monospace, monospace;
 
   --color-ink: #1a2421;
-  --color-muted: #5a6b66;
+  --color-muted: #4d6059;
   --color-paper: #f3f6f4;
   --color-panel: #e7eeea;
   --color-line: #c5d2cc;
@@ -30,9 +30,9 @@ body {
   font-family: var(--font-sans);
   color: var(--color-ink);
   background:
-    radial-gradient(1200px 600px at 10% -10%, rgba(31, 106, 107, 0.14), transparent 55%),
-    radial-gradient(900px 500px at 100% 0%, rgba(217, 119, 87, 0.12), transparent 50%),
-    linear-gradient(180deg, #eef3f0 0%, var(--color-paper) 40%, #e8efeb 100%);
+    radial-gradient(1200px 600px at 10% -10%, rgba(31, 106, 107, 0.1), transparent 55%),
+    radial-gradient(900px 500px at 100% 0%, rgba(217, 119, 87, 0.09), transparent 50%),
+    linear-gradient(180deg, #eef2ef 0%, var(--color-paper) 40%, #e9efeb 100%);
   background-attachment: fixed;
 }
 
@@ -41,7 +41,7 @@ body::before {
   position: fixed;
   inset: 0;
   pointer-events: none;
-  opacity: 0.35;
+  opacity: 0.16;
   background-image:
     linear-gradient(rgba(15, 61, 62, 0.04) 1px, transparent 1px),
     linear-gradient(90deg, rgba(15, 61, 62, 0.04) 1px, transparent 1px);
@@ -98,8 +98,535 @@ body::before {
     page-break-inside: avoid;
   }
 
+  /* 跨页长块：整体允许分页，块内小卡片各自不拆开 */
+  .print-flow {
+    break-inside: auto;
+    page-break-inside: auto;
+  }
+
   a {
     text-decoration: none;
     color: inherit;
+  }
+}
+
+/* ------------------------------------------------------------------ *
+ * 四向立库示意图：纯 CSS 动效（无 JS 时钟，离线单文件也能播）
+ * ------------------------------------------------------------------ */
+
+/* 剖面：四向车往返 / 掉货 / 提升机升降 / 货在线上走 */
+@keyframes sh-move-r {
+  0%,
+  6% {
+    transform: translateX(0);
+  }
+  44%,
+  56% {
+    transform: translateX(378px);
+  }
+  94%,
+  100% {
+    transform: translateX(0);
+  }
+}
+
+@keyframes sh-move-l {
+  0%,
+  6% {
+    transform: translateX(0);
+  }
+  44%,
+  56% {
+    transform: translateX(-378px);
+  }
+  94%,
+  100% {
+    transform: translateX(0);
+  }
+}
+
+@keyframes sh-drop {
+  0%,
+  38% {
+    opacity: 1;
+  }
+  44%,
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes sh-lift-a {
+  0%,
+  10% {
+    transform: translateY(0);
+  }
+  34%,
+  46% {
+    transform: translateY(-234px);
+  }
+  74%,
+  100% {
+    transform: translateY(0);
+  }
+}
+
+@keyframes sh-lift-b {
+  0%,
+  10% {
+    transform: translateY(0);
+  }
+  34%,
+  46% {
+    transform: translateY(234px);
+  }
+  74%,
+  100% {
+    transform: translateY(0);
+  }
+}
+
+@keyframes sh-crate-in {
+  0% {
+    transform: translateX(0);
+    opacity: 0;
+  }
+  10% {
+    opacity: 1;
+  }
+  40% {
+    transform: translateX(112px);
+    opacity: 1;
+  }
+  46%,
+  100% {
+    transform: translateX(112px);
+    opacity: 0;
+  }
+}
+
+@keyframes sh-crate-out {
+  0%,
+  42% {
+    transform: translateX(0);
+    opacity: 0;
+  }
+  50% {
+    opacity: 1;
+  }
+  88% {
+    transform: translateX(120px);
+    opacity: 1;
+  }
+  95%,
+  100% {
+    transform: translateX(120px);
+    opacity: 0;
+  }
+}
+
+@keyframes sh-p-in-move {
+  0% {
+    transform: translateX(0);
+    opacity: 0;
+  }
+  8% {
+    opacity: 1;
+  }
+  86% {
+    transform: translateX(196px);
+    opacity: 1;
+  }
+  92%,
+  100% {
+    transform: translateX(196px);
+    opacity: 0;
+  }
+}
+
+@keyframes sh-p-out-move {
+  0% {
+    transform: translateX(0);
+    opacity: 0;
+  }
+  8% {
+    opacity: 1;
+  }
+  86% {
+    transform: translateX(-196px);
+    opacity: 1;
+  }
+  92%,
+  100% {
+    transform: translateX(-196px);
+    opacity: 0;
+  }
+}
+
+/* 合口：先入到底，清空，再反向出 */
+@keyframes sh-p-right {
+  0%,
+  4% {
+    transform: translateX(0);
+    opacity: 1;
+  }
+  40% {
+    transform: translateX(200px);
+    opacity: 1;
+  }
+  46%,
+  100% {
+    transform: translateX(200px);
+    opacity: 0;
+  }
+}
+
+@keyframes sh-p-left {
+  0%,
+  52% {
+    transform: translateX(0);
+    opacity: 0;
+  }
+  58% {
+    transform: translateX(0);
+    opacity: 1;
+  }
+  92% {
+    transform: translateX(-196px);
+    opacity: 1;
+  }
+  98%,
+  100% {
+    transform: translateX(-196px);
+    opacity: 0;
+  }
+}
+
+@keyframes sh-flip-r {
+  0%,
+  48% {
+    opacity: 1;
+  }
+  53%,
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes sh-flip-l {
+  0%,
+  48% {
+    opacity: 0;
+  }
+  53%,
+  100% {
+    opacity: 1;
+  }
+}
+
+/* 倒库：两个障碍先腾位，目标再出来 */
+@keyframes sh-b1 {
+  0%,
+  26% {
+    transform: translate(0, 0);
+  }
+  44%,
+  90% {
+    transform: translate(0, -70px);
+  }
+  94% {
+    transform: translate(0, 0);
+    opacity: 0;
+  }
+  100% {
+    transform: translate(0, 0);
+    opacity: 1;
+  }
+}
+
+@keyframes sh-b2 {
+  0%,
+  40% {
+    transform: translate(0, 0);
+  }
+  58%,
+  90% {
+    transform: translate(90px, -70px);
+  }
+  94% {
+    transform: translate(0, 0);
+    opacity: 0;
+  }
+  100% {
+    transform: translate(0, 0);
+    opacity: 1;
+  }
+}
+
+@keyframes sh-tgt {
+  0%,
+  68% {
+    transform: translate(0, 0);
+  }
+  84%,
+  90% {
+    transform: translate(-270px, 0);
+  }
+  94% {
+    transform: translate(0, 0);
+    opacity: 0;
+  }
+  100% {
+    transform: translate(0, 0);
+    opacity: 1;
+  }
+}
+
+@keyframes sh-head {
+  0% {
+    transform: translateX(0);
+    opacity: 0.9;
+  }
+  96% {
+    transform: translateX(530px);
+    opacity: 0.9;
+  }
+  100% {
+    transform: translateX(530px);
+    opacity: 0;
+  }
+}
+
+/* 架构图：命令下行 / 事件上行 */
+@keyframes sh-pulse-d {
+  0% {
+    transform: translateY(0);
+    opacity: 0;
+  }
+  12% {
+    opacity: 1;
+  }
+  88% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(258px);
+    opacity: 0;
+  }
+}
+
+@keyframes sh-pulse-u {
+  0% {
+    transform: translateY(0);
+    opacity: 0;
+  }
+  12% {
+    opacity: 1;
+  }
+  88% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(-258px);
+    opacity: 0;
+  }
+}
+
+.sh-move-r {
+  animation: sh-move-r 11s ease-in-out infinite;
+}
+.sh-move-l {
+  animation: sh-move-l 11s ease-in-out infinite;
+}
+.sh-drop {
+  animation: sh-drop 11s ease-in-out infinite;
+}
+.sh-lift-a {
+  animation: sh-lift-a 9s ease-in-out infinite;
+}
+.sh-lift-b {
+  animation: sh-lift-b 9s ease-in-out infinite;
+  animation-delay: -4.2s;
+}
+.sh-crate-in {
+  animation: sh-crate-in 7s ease-in-out infinite;
+}
+.sh-crate-out {
+  animation: sh-crate-out 7s ease-in-out infinite;
+}
+.sh-p-in-move {
+  animation: sh-p-in-move 7s ease-in-out infinite;
+}
+.sh-p-out-move {
+  animation: sh-p-out-move 7s ease-in-out infinite;
+}
+.sh-p-right {
+  animation: sh-p-right 9s ease-in-out infinite;
+}
+.sh-p-left {
+  animation: sh-p-left 9s ease-in-out infinite;
+}
+.sh-flip-r {
+  animation: sh-flip-r 9s ease-in-out infinite;
+}
+.sh-flip-l {
+  animation: sh-flip-l 9s ease-in-out infinite;
+}
+.sh-b1 {
+  animation: sh-b1 10s ease-in-out infinite;
+}
+.sh-b2 {
+  animation: sh-b2 10s ease-in-out infinite;
+}
+.sh-tgt {
+  animation: sh-tgt 10s ease-in-out infinite;
+}
+.sh-head {
+  animation: sh-head 9s linear infinite;
+}
+.sh-pulse-d {
+  animation: sh-pulse-d 4.4s linear infinite;
+}
+.sh-pulse-u {
+  animation: sh-pulse-u 4.4s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sh-move-r,
+  .sh-move-l,
+  .sh-drop,
+  .sh-lift-a,
+  .sh-lift-b,
+  .sh-crate-in,
+  .sh-crate-out,
+  .sh-p-in-move,
+  .sh-p-out-move,
+  .sh-p-right,
+  .sh-p-left,
+  .sh-flip-r,
+  .sh-flip-l,
+  .sh-b1,
+  .sh-b2,
+  .sh-tgt,
+  .sh-head,
+  .sh-pulse-d,
+  .sh-pulse-u {
+    animation: none !important;
+  }
+}
+
+/* 四向立库分页：切页时内容轻微上浮，避免硬切 */
+@keyframes sh-page-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.sh-page-in {
+  animation: sh-page-in 0.26s ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sh-page-in {
+    animation: none !important;
+  }
+}
+
+/* 平面布局图：四向车在巷道里往返 */
+@keyframes sh-aisle-a {
+  0%,
+  3% {
+    transform: translateY(0);
+  }
+  47%,
+  53% {
+    transform: translateY(330px);
+  }
+  97%,
+  100% {
+    transform: translateY(0);
+  }
+}
+
+@keyframes sh-aisle-b {
+  0%,
+  3% {
+    transform: translateY(0);
+  }
+  47%,
+  53% {
+    transform: translateY(-330px);
+  }
+  97%,
+  100% {
+    transform: translateY(0);
+  }
+}
+
+.sh-aisle-a {
+  animation: sh-aisle-a 17s ease-in-out infinite;
+}
+
+.sh-aisle-b {
+  animation: sh-aisle-b 19s ease-in-out infinite;
+  animation-delay: -7s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sh-aisle-a,
+  .sh-aisle-b {
+    animation: none !important;
+  }
+}
+
+/* 平面布置图：车在巷道里往返 / 在横向通道里换巷道 */
+@keyframes sh-lane-v {
+  0%,
+  3% {
+    transform: translateY(0);
+  }
+  45%,
+  55% {
+    transform: translateY(290px);
+  }
+  97%,
+  100% {
+    transform: translateY(0);
+  }
+}
+
+@keyframes sh-lane-h {
+  0%,
+  3% {
+    transform: translateX(0);
+  }
+  45%,
+  55% {
+    transform: translateX(452px);
+  }
+  97%,
+  100% {
+    transform: translateX(0);
+  }
+}
+
+.sh-lane-v {
+  animation: sh-lane-v 16s ease-in-out infinite;
+}
+
+.sh-lane-h {
+  animation: sh-lane-h 19s ease-in-out infinite;
+  animation-delay: -5s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sh-lane-v,
+  .sh-lane-h {
+    animation: none !important;
   }
 }
